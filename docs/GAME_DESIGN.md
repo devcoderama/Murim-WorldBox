@@ -8,6 +8,8 @@
 **Status:** Desain v1.3 — 1 Des 2026 (rapi: peta digabung, nama kanonik, angka & balance)  
 **Repo:** https://github.com/devcoderama/Murim-WorldBox
 
+> **Struktur baru:** desain dipisah per fitur di [`docs/`](README.md) (01-vision sampai 13-design-pillars) dan roadmap per fase di [`../roadmap/`](../roadmap/README.md). File ini tetap jadi master single-file v1.3. Kalau kamu AI agent, baca [`../roadmap/AGENT-GUIDE.md`](../roadmap/AGENT-GUIDE.md) dulu.
+
 > Satu kalimat: *WorldBox, tapi lu jadi Dewa Murim — spawn sekte, besarkan pendekar dari murid luar sampai Grandmaster, lalu lihat mereka perang, berkhianat, dan naik ke legenda.*
 
 ---
