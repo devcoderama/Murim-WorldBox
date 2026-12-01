@@ -5,7 +5,7 @@
 **Platform:** Android (target RAM 6 GB+, Android 9+)  
 **Engine:** Godot 4 — Mobile Renderer, GDScript  
 **Art:** 3D Low-Poly Stylized (bukan pixel)  
-**Status:** Desain v1.0 — 1 Des 2026  
+**Status:** Desain v1.1 — 1 Des 2026 (revisi ras: manusia saja)  
 **Repo:** https://github.com/devcoderama/Murim-WorldBox
 
 > Satu kalimat: *WorldBox, tapi lu jadi Dewa Murim — spawn sekte, besarkan pendekar dari murid luar sampai Grandmaster, lalu lihat mereka perang, berkhianat, dan naik ke legenda.*
@@ -25,9 +25,9 @@ Fantasi intinya:
 Bedanya dengan WorldBox klasik:
 | WorldBox | Murim-WorldBox |
 |---|---|
-| Ras: manusia, orc, elf, dwarf | Sekte: ortodoks, sesat, kultus iblis |
+| Ras: manusia, orc, elf, dwarf | Ras utama: **manusia saja** — tanpa elf, dwarf, orc |
 | Kerajaan & raja | Aliansi Murim & Pemimpin Sekte (Jangmun) |
-| Sihir & naga | Qi, ilmu bela diri, hewan spiritual |
+| Sihir & naga | Qi, ilmu bela diri, hantu / iblis / spirit |
 | Peradaban naik level teknologi | Pendekar naik realm kultivasi |
 | Bencana: meteor, wabah | Kesengsaraan Langit, racun, invasi iblis |
 | Grafis pixel 2D | Grafis 3D low-poly, animasi duel & qinggong |
@@ -57,7 +57,29 @@ Bedanya dengan WorldBox klasik:
 7. **Tidak ada yang abadi tanpa keseimbangan.** Sekte terlalu besar akan pecah: perebutan kekuasaan, murid memberontak, atau diserang aliansi.
 8. **Dewa bisa campur tangan, tapi ada harga.** Setiap power pakai **Energi Dewa (Divine Energy)** yang regenerasi lambat. Spam power = dunia kacau, bukan seru.
 
-### 2.3 Siklus Waktu
+### 2.3 Ras & Entitas — Manusia Saja sebagai Ras Utama
+
+**Keputusan desain (penting, jangan diubah tanpa persetujuan): ras utama di dunia ini hanya manusia. Tidak ada elf, dwarf, atau orc.**
+
+Yang membedakan manusia di Murim bukan ras, tapi **sekte, ilmu bela diri, bakat, dan realm kultivasi** — lihat Bab 3 dan 4.
+
+Yang ADA di dunia ini, selain manusia:
+
+| Entitas | Sifat | Peran di Game |
+|---|---|---|
+| **Hantu / Arwah Pendendam** | Arwah pendekar yang mati tidak tenang / dibunuh dengan dendam | Muncul di tempat pembantaian & kuburan tua, meneror desa, bisa dirasuki / dimurnikan. Pendekar kuat bisa mengusirnya. |
+| **Setan / Iblis (Ma)** | Makhluk dari alam iblis, atau manusia yang jatuh ke jalan iblis | Musuh semua sekte ortodoks. Bisa merasuki manusia lemah, memicu Invasi Iblis, dan jadi boss event. Kultus Iblis menyembah / memakai kekuatan mereka. |
+| **Spirit / Roh Alam** | Roh penjaga gunung, sungai, hutan bambu, Batu Spiritual | Netral. Kalau dihormati (sesaji / kultivasi di dekatnya), kasih berkah Qi. Kalau diganggu, kasih kutukan / bencana kecil. |
+| **Hewan Spiritual** | Harimau Putih, Burung Phoenix kecil, Kura-kura Raksasa, Ular Spiritual, Rubah Ekor Sembilan (langka) | Bisa dijinakkan jadi tunggangan / penjaga sekte, atau jadi boss liar. Bukan ras beradab — tidak bangun desa / sekte. |
+| **Siluman (Yokai murim)** | Hewan / tumbuhan yang berkultivasi ratusan tahun sampai bisa berubah wujud | Langka, kuat, ambigu — bisa jadi guru, musuh, atau sekutu. Tidak punya peradaban sendiri. |
+
+Aturan terkait:
+- **Tidak ada desa / kerajaan non-manusia.** Semua desa, kota, dan sekte dibangun dan dihuni manusia.
+- **Manusia bisa berubah jadi iblis** (jatuh ke jalan iblis / kerasukan), tapi itu status / jalan kultivasi, bukan ras baru.
+- **Hantu & iblis tidak berkembang biak seperti manusia.** Mereka muncul dari: kematian penuh dendam, ritual sesat, retakan alam iblis, atau power Dewa (spawn).
+- **Spirit tidak bisa direkrut jadi murid sekte.** Mereka sekutu / penjaga / pemberi berkah, bukan anggota.
+
+### 2.4 Siklus Waktu
 - 1 tahun game = ~60 detik di kecepatan 1x (bisa 1x / 2x / 5x / pause).
 - Musim: Semi (panen bagus), Panas (Qi api naik), Gugur (panen), Dingin (makanan menipis, sekte salju kuat).
 - Siang/malam memengaruhi kultivasi malam (Qi bulan).
@@ -137,6 +159,7 @@ Toolbar bawah, dikelompokkan. Semua pakai Energi Dewa.
 ### 5.1 Penciptaan
 - Spawn Manusia, Spawn Pendekar Berbakat, Spawn Sekte
 - Spawn Hewan Spiritual (Harimau Putih, Burung Phoenix kecil, Kura-kura Raksasa)
+- Spawn Hantu / Iblis / Spirit (lihat Bab 2.3 — bukan ras, tapi entitas murim)
 - Tanam Tanaman Obat, Batu Spiritual, Pohon Bambu Suci
 
 ### 5.2 Alam
@@ -176,8 +199,11 @@ Toolbar bawah, dikelompokkan. Semua pakai Energi Dewa.
 - Tiap 5 tahun, semua sekte kirim jagoan terbaik.
 - Pemenang dapat gelar **"Pedang No. 1 Murim"** + Batu Spiritual + reputasi sekte +50.
 
-### 6.4 Hewan Spiritual & Bencana Alam
+### 6.4 Hewan Spiritual, Hantu / Iblis, & Bencana Alam
 - Hewan spiritual bisa dijinakkan jadi tunggangan / penjaga sekte.
+- Hantu muncul dari kematian penuh dendam — meneror desa sampai dimurnikan / diusir pendekar kuat.
+- Iblis / setan muncul dari retakan alam iblis, ritual sesat, atau kerasukan — pemicu Invasi Iblis.
+- Spirit / roh alam memberi berkah Qi kalau dihormati, kutukan kalau diganggu.
 - Bencana: banjir, kebakaran hutan, wabah, gempa — bisa dipicu dewa atau alami.
 
 ---
