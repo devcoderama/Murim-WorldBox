@@ -21,6 +21,7 @@ Baca file ini dulu sebelum mengerjakan apa pun. Desain game dipisah per fitur, s
 | [11-ui-ux-audio.md](11-ui-ux-audio.md) | UI/UX mobile, Story Log, audio | Fase 1, 4 |
 | [12-tech-godot.md](12-tech-godot.md) | Teknologi Godot 4, struktur project, save/load | Fase 0 |
 | [13-design-pillars.md](13-design-pillars.md) | Aturan desain & hal yang TIDAK dilakukan di v1 | Semua fase |
+| [14-physics-math.md](14-physics-math.md) | **Hukum fisika & matematika dunia**: gravitasi, angin, hujan, api, air, petir, Qi, suhu, fisika tarung | Fase 0–1, 3–4 |
 
 ## Roadmap
 
@@ -31,4 +32,5 @@ Kerjaan per fase ada di [`../roadmap/README.md`](../roadmap/README.md) — tiap 
 1. Jangan tambah nama tempat / sekte / tubuh baru tanpa cek [03-map-murim.md](03-map-murim.md) dan [06-innate-bodies.md](06-innate-bodies.md) dulu.
 2. Ras utama hanya manusia — tanpa elf, dwarf, orc. Lihat [02-world-rules.md](02-world-rules.md).
 3. Angka (biaya, batas, rate) hanya di [07-balance-numbers.md](07-balance-numbers.md). Jangan tulis angka baru di file lain tanpa update file itu.
+4. Rumus fisika hanya di [14-physics-math.md](14-physics-math.md). Jangan bikin rumus gravitasi / angin / api baru sendiri.
 4. Kalau dua file konflik, laporkan — jangan diam-diam pilih salah satu.

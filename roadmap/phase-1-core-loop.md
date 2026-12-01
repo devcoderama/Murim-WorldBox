@@ -9,6 +9,7 @@
 - [07-balance-numbers.md](../docs/07-balance-numbers.md) — Qi realm, rate tubuh, batas NPC 300
 - [08-god-powers.md](../docs/08-god-powers.md) — 5 power dasar + Energi Dewa
 - [11-ui-ux-audio.md](../docs/11-ui-ux-audio.md) — HUD, tap NPC, kontrol waktu
+- [14-physics-math.md](../docs/14-physics-math.md) — gravitasi, angin, hujan, api, Qi (difusi), suhu
 - [02-world-rules.md](../docs/02-world-rules.md) — Qi dari alam, makanan & rumah
 
 ## Checklist
@@ -20,6 +21,7 @@
 - [ ] Kontrol waktu Pause / 1x / 2x / 5x
 - [ ] HUD: tahun, musim, jumlah penduduk, Energi Dewa
 - [ ] Tap NPC → kartu nama, sekte, realm, stat
+- [ ] Fisika dasar jalan: gravitasi + qinggong (jatuh & lompat per Realm), angin pengaruhi proyektil, hujan padamkan api, Qi berdifusi di grid tile
 
 ## File yang dibuat / diubah
 - `scripts/world/*`, `scripts/npc/*` (Cultivation, AI)
