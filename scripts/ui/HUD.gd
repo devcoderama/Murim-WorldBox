@@ -5,6 +5,7 @@ class_name HUD
 
 var game_manager: GameManager
 var info_label: Label
+var pixel_map: PixelMap
 var spawn_button: Button
 var pause_button: Button
 var speed1_button: Button
@@ -13,6 +14,10 @@ var speed5_button: Button
 
 func _ready() -> void:
 	# Dibangun via kode supaya scene HUD tetap kecil di Fase 0.
+	# Peta Jauh dibuat PALING DULU supaya tombol & label tampil di atasnya.
+	pixel_map = PixelMap.new()
+	pixel_map.name = "PixelMap"
+	add_child(pixel_map)
 	var top := Label.new()
 	top.name = "InfoLabel"
 	top.position = Vector2(16, 16)
@@ -80,6 +85,8 @@ func _ready() -> void:
 
 func bind(gm: GameManager) -> void:
 	game_manager = gm
+	if pixel_map != null and gm.world != null:
+		pixel_map.setup(gm, gm.world)
 	refresh()
 
 func refresh() -> void:

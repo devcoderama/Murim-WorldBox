@@ -10,6 +10,8 @@ class_name WorldGenerator
 
 var noise: FastNoiseLite
 var terrain: MeshInstance3D
+var bamboo_positions: Array[Vector3] = []
+var rock_positions: Array[Vector3] = []
 
 func _ready() -> void:
 	noise = FastNoiseLite.new()
@@ -61,10 +63,10 @@ func _add_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) 
 	# Dua segitiga: a-b-c dan a-c-d. Normal dihitung per quad (flat shading, low-poly).
 	for p in [a, b, c, a, c, d]:
 		st.set_normal(normal)
-		st.set_color(_color_for_height(p.y))
+		st.set_color(color_for_height(p.y))
 		st.add_vertex(p)
 
-func _color_for_height(y: float) -> Color:
+func color_for_height(y: float) -> Color:
 	if y > 12.0:
 		return Color(0.92, 0.93, 0.95) # salju — Kunlun / Changbai
 	if y > 7.0:
@@ -107,6 +109,7 @@ func _scatter_props() -> void:
 		tree.material_override = trunk_mat
 		tree.position = Vector3(x, y + 4.0, z)
 		add_child(tree)
+		bamboo_positions.append(Vector3(x, y, z))
 		var leaves := MeshInstance3D.new()
 		leaves.name = "BambooLeaves%d" % k
 		var cone := CylinderMesh.new()
@@ -131,3 +134,4 @@ func _scatter_props() -> void:
 		rock.material_override = rock_mat
 		rock.position = Vector3(x, get_height_at(x, z) + 0.5, z)
 		add_child(rock)
+		rock_positions.append(Vector3(x, get_height_at(x, z), z))

@@ -4,6 +4,7 @@ class_name GameManager
 ## Docs: roadmap/phase-0-prototype.md, docs/12-tech-godot.md
 
 const PendekarScene := preload("res://scenes/npc/pendekar.tscn")
+const MAP_DISTANCE_THRESHOLD: float = 150.0
 
 @export var initial_npc_count: int = 20
 
@@ -11,9 +12,11 @@ var world: WorldGenerator
 var camera_orbit: CameraOrbit
 var time_manager: TimeManager
 var god_powers: GodPowers
-var hud: CanvasLayer
+var hud: HUD
 var npc_count: int = 0
+var npcs: Array = []
 var spawn_mode: bool = false
+var map_mode: bool = false
 
 var _rng := RandomNumberGenerator.new()
 
@@ -24,7 +27,7 @@ func _ready() -> void:
 	time_manager = $TimeManager as TimeManager
 	god_powers = $GodPowers as GodPowers
 	god_powers.game_manager = self
-	hud = $HUD as CanvasLayer
+	hud = $HUD as HUD
 	if hud != null and hud.has_method("bind"):
 		hud.bind(self)
 	camera_orbit.world = world
@@ -46,9 +49,50 @@ func spawn_pendekar(at: Vector3) -> void:
 	npc.robe_color = colors[_rng.randi_range(0, colors.size() - 1)]
 	add_child(npc)
 	npc.global_position = at
+	npcs.append(npc)
 	npc_count += 1
 	if hud != null and hud.has_method("refresh"):
 		hud.refresh()
+
+func _process(_delta: float) -> void:
+	# Zoom out melewati batas = masuk Peta Jauh pixel (ala WorldBox).
+	if camera_orbit == null or hud == null or hud.pixel_map == null:
+		return
+	if not map_mode and camera_orbit.distance >= MAP_DISTANCE_THRESHOLD:
+		enter_map_mode()
+	elif map_mode and camera_orbit.distance < MAP_DISTANCE_THRESHOLD:
+		exit_map_mode()
+
+func enter_map_mode() -> void:
+	if map_mode:
+		return
+	map_mode = true
+	if spawn_mode:
+		set_spawn_mode(false)
+		if hud != null:
+			hud.set_spawn_mode(false)
+	if hud != null and hud.pixel_map != null:
+		hud.pixel_map.center_map()
+		hud.pixel_map.visible = true
+	# Sembunyikan mesh 3D biar mode peta ringan di HP.
+	if world != null:
+		world.visible = false
+	for npc in npcs:
+		(npc as Node3D).visible = false
+
+func exit_map_mode() -> void:
+	if not map_mode:
+		return
+	map_mode = false
+	if hud != null and hud.pixel_map != null:
+		hud.pixel_map.visible = false
+	if world != null:
+		world.visible = true
+	for npc in npcs:
+		(npc as Node3D).visible = true
+	if camera_orbit != null:
+		camera_orbit.distance = MAP_DISTANCE_THRESHOLD - 10.0
+		camera_orbit._update_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Tap di terrain saat mode Spawn aktif = spawn manusia di titik itu.

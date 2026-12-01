@@ -45,3 +45,19 @@
 - NPC awal dikumpul ±150 m dari tengah (jalan-jalannya tetap ±400 m), jubah warna-warni biar kelihatan dari jauh.
 - Bambu: batang lebih tebal (8 m) + tajuk daun kerucut, 60 pohon, 15 di antaranya rumpun dekat tengah.
 - HUD: tombol ditempel ke bawah layar (anchor bottom), tombol spawn bisa tap lagi untuk batal.
+
+## Hotfix 2 — Peta Jauh pixel ala WorldBox — 1 Des 2026 (request user)
+- Request user: "map nya saat di zoom out buat kayak worldbox di buat pixel, kalo di zoom
+  sampe mentok di buat 3d walaupun kualitas nya pixel agar tidak terlalu berat ke hp"
+- Implementasi (`scripts/ui/PixelMap.gd`, baru):
+  - Zoom out melewati jarak 150 m (GameManager.MAP_DISTANCE_THRESHOLD) = masuk Peta Jauh.
+  - Peta 2D 128x128 (1 piksel = 1 tile 10 m), di-sample dari noise yang sama dengan
+    terrain 3D, di-scale filter nearest biar chunky; laut biru di sekeliling peta.
+  - NPC = titik warna jubah (update 4x/detik), bambu = titik hijau tua, batu = titik abu.
+  - Seret buat geser peta, scroll/cubit buat zoom; zoom mentok ke dalam (atau tombol
+    "Lihat 3D") = balik ke 3D, jarak kamera di-reset ke 140 m.
+  - Di mode peta, mesh terrain & NPC 3D disembunyikan supaya ringan di HP.
+- WorldGenerator: `color_for_height()` dipublikasi + `bamboo_positions` / `rock_positions`.
+- GameManager: daftar `npcs`, `_process` pantau jarak kamera, `enter/exit_map_mode()`.
+- Tes headless otomatis (`/tmp/test_pixelmap.gd`): 20 NPC, tekstur peta 128x128,
+  masuk/keluar mode peta + zoom jalan tanpa script error.
