@@ -127,3 +127,22 @@
   world children 315, tanpa script error.
 - FPS: tidak bisa diukur di VM headless (tanpa GPU); label FPS ditambah di
   HUD kanan atas untuk ukur di HP. Target GDD tetap 60 FPS / 150 NPC.
+
+## Tugas B — Zoom-to-cursor — 1 Des 2026 (spesifikasi user)
+- `scripts/core/CameraOrbit.gd` ditulis ulang: zoom punya `target_distance`
+  (smoothing ~0.25 detik) + anchor world dari ray-march ke terrain.
+  Wheel = kursor, pinch = midpoint 2 jari (pan sambil zoom), double-tap /
+  double-click = zoom in 2x ke titik tap (mati saat mode Spawn aktif).
+  Tes headless: zoom 140 → 70 m, drift anchor 0.05 m (kriteria < ~10 px).
+- Perbaikan sampingan: event mouse hasil emulasi touch diabaikan (dulu drag
+  1 jari memutar 2x lipat + pinch ikut memutar); MagnifyGesture diabaikan
+  saat pinch aktif (dulu zoom dobel).
+- `exit_map_mode(focus)` — keluar Peta Jauh fokus ke titik yang dicubit,
+  bukan tengah layar. `target_distance` disinkronkan saat masuk/keluar
+  mode peta (kalau tidak, zoom halus menarik jarak balik ke 200 m).
+
+## Tugas C — HUD: hint auto-hide + safe area — 1 Des 2026 (spesifikasi user)
+- Hint Peta Jauh: hilang otomatis setelah 5 detik atau setelah gesture
+  pertama (fade 0.5 detik), muncul lagi tiap masuk mode peta.
+- Label info Tahun/Penduduk/Energi menghormati safe area / notch.
+- Label FPS di kanan atas (alat ukur, ditambah di Tugas A).

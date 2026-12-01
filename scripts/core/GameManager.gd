@@ -71,6 +71,10 @@ func enter_map_mode() -> void:
 		set_spawn_mode(false)
 		if hud != null:
 			hud.set_spawn_mode(false)
+	if camera_orbit != null:
+		# Bekukan zoom halus & anchor selama di mode peta.
+		camera_orbit.target_distance = camera_orbit.distance
+		camera_orbit.zoom_anchor_valid = false
 	if hud != null and hud.pixel_map != null:
 		hud.pixel_map.center_map()
 		hud.pixel_map.visible = true
@@ -80,7 +84,7 @@ func enter_map_mode() -> void:
 	for npc in npcs:
 		(npc as Node3D).visible = false
 
-func exit_map_mode() -> void:
+func exit_map_mode(focus_screen: Vector2 = Vector2.INF) -> void:
 	if not map_mode:
 		return
 	map_mode = false
@@ -91,11 +95,16 @@ func exit_map_mode() -> void:
 	for npc in npcs:
 		(npc as Node3D).visible = true
 	if camera_orbit != null:
-		# Kamera 3D pindah ke titik yang lagi di tengah layar peta,
-		# bukan balik ke tengah dunia — biar zoom ke danau buka danau.
+		# Kamera 3D pindah ke titik yang dicubit/diklik di peta (zoom-to-cursor),
+		# bukan ke tengah layar — default (INF) = tengah layar.
 		if hud != null and hud.pixel_map != null:
-			camera_orbit.target = hud.pixel_map.screen_center_world()
+			var focus: Vector2 = focus_screen
+			if focus == Vector2.INF:
+				focus = hud.pixel_map.get_viewport_rect().size * 0.5
+			camera_orbit.target = hud.pixel_map.screen_point_to_world(focus)
 		camera_orbit.distance = MAP_DISTANCE_THRESHOLD - 10.0
+		camera_orbit.target_distance = camera_orbit.distance
+		camera_orbit.zoom_anchor_valid = false
 		camera_orbit._update_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,3 +144,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_spawn_mode(enabled: bool) -> void:
 	spawn_mode = enabled
+	# Double-tap zoom dimatikan saat mode Spawn aktif (tap = spawn, bukan zoom).
+	if camera_orbit != null:
+		camera_orbit.select_mode = enabled
