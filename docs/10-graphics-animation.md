@@ -15,7 +15,7 @@
   - Qinggong (lompat jauh + mendarat), Terpental / Mati
   - Animasi emosi: hormat ke guru, marah, merayakan menang
 - **Efek Qi:** aura warna per realm (putih → biru → emas → ungu → merah), trail pedang, partikel petir Kesengsaraan Langit, efek tebasan.
-- **Dunia:** terrain low-poly, pohon bambu & pinus instancing, bangunan sekte modular (gerbang, aula, pagoda, asrama), air shader sederhana.
+- **Dunia:** terrain low-poly, pohon rindang & pinus instancing, bangunan sekte modular (gerbang, aula, pagoda, asrama), air shader sederhana.
 - **Kamera:** orbit 3D, pinch zoom, rotate 2 jari, tap untuk pilih NPC / sekte, mode ikuti (follow) 1 pendekar.
 - **Lighting:** 1 directional light (matahari/bulan) + baked light secukupnya, shadow hanya untuk objek dekat kamera.
 
@@ -38,9 +38,12 @@
   normal bergerak pelan. Danau + laut pakai material yang sama.
 - Angin: vertex shader goyang untuk daun & rumput (fase dari posisi dunia).
 - Objek dekat kamera: visibility-range fade (mulai 6 m, margin 3 m).
-- Scatter per-biome: bambu di rumput, pinus di bukit, semak di rumput/pasir,
-  batu kebanyakan di gunung, alang-alang di tepi air; tidak ada props di air.
-  Variasi acak skala/rotasi/warna +-15%.
+- Scatter per-biome: pohon rindang di rumput, pinus di bukit, semak di
+  rumput/pasir, batu kebanyakan di gunung, alang-alang di tepi air; tidak ada
+  props di air. Variasi acak skala/rotasi/warna +-15%.
+- Pohon rindang (v0.1.8, 2 Des 2026): batang coklat meruncing 3,8-4,8 m + 3 akar
+  + 2 dahan miring + tajuk 6 gumpalan (lebar ~8 m, tinggi total ~7,5-9,5 m) —
+  ala 5 gambar referensi user; mesh dipakai bersama; 50 pohon.
 - Rumput & alang-alang: MultiMesh (700 + 200), bilah quad bersilangan.
 - FPS: label FPS di HUD kanan atas (alat ukur di HP; VM headless tanpa GPU
   tidak bisa mengukur FPS).

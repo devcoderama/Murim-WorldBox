@@ -359,9 +359,10 @@ func _scatter_props() -> void:
 	# Material bersama — hemat draw call. Variasi warna +-15% via 2 varian.
 	# Sway tajuk ala Game-WorldBox (batang diam, tajuk goyang): amplitudo
 	# 0.04 m di v0.1.5 tidak kelihatan dari jarak orbit — naik ke 0.18 m.
-	var bamboo_mat := _plain_material(Color(0.62, 0.72, 0.30))
+	var tree_trunk_mat := _plain_material(Color(0.52, 0.34, 0.20))
 	var leaf_mat := _wind_material(Color(0.25, 0.55, 0.20), 0.18, 2.2, -1.1)
 	var leaf_mat2 := _wind_material(Color(0.32, 0.62, 0.26), 0.18, 2.2, -1.1)
+	var leaf_light := _wind_material(Color(0.45, 0.70, 0.30), 0.18, 2.2, -1.1)
 	var pine_mat := _wind_material(Color(0.18, 0.45, 0.24), 0.12, 3.2, -1.6)
 	var pine_mat2 := _wind_material(Color(0.22, 0.52, 0.28), 0.12, 3.2, -1.6)
 	var trunk_brown := _plain_material(Color(0.42, 0.30, 0.20))
@@ -372,9 +373,37 @@ func _scatter_props() -> void:
 		rock_mats.append(_plain_material(c))
 	var root_mat := _plain_material(Color(0.45, 0.32, 0.20))
 
-	# --- Bambu: batang tebal + tajuk daun 2 lapis, di biome GRASS. 60 pohon.
-	# 15 pertama jadi rumpun dekat tengah supaya frame pertama hidup.
-	for k in range(60):
+	# --- Pohon rindang (broadleaf ala referensi Rams, 2 Des 2026): batang
+	# coklat tebal + akar terekspos + 2 dahan + tajuk 6 gumpalan lebar.
+	# BUKAN lagi bambu lollipop (batang pucat 7-9,5 m + 1 bola kecil).
+	# Proporsi per pohon (tinggi total ~8-9 m, tajuk selebar ~8 m):
+	# batang 3,8-4,8 m (45%), tajuk 4-5 m (55%) — payung lebar, bukan jamur.
+	# Mesh dipakai bersama semua pohon (hemat memori); posisi/skala per node.
+	# 50 pohon, 15 pertama jadi rumpun dekat tengah supaya frame pertama hidup.
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.30
+	trunk_mesh.bottom_radius = 0.55
+	trunk_mesh.height = 1.0
+	var branch_mesh := CylinderMesh.new()
+	branch_mesh.top_radius = 0.10
+	branch_mesh.bottom_radius = 0.18
+	branch_mesh.height = 1.0
+	var blob_mesh := SphereMesh.new()
+	blob_mesh.radius = 1.0
+	blob_mesh.height = 2.0
+	blob_mesh.radial_segments = 8
+	blob_mesh.rings = 4
+	var root_box := BoxMesh.new()
+	root_box.size = Vector3(0.45, 0.28, 2.4)
+	# Gumpalan tajuk: (cx, cy, cz, rx, ry, material) — cy di atas ujung batang.
+	var clusters: Array = [
+		[0.0, 2.4, 0.0, 2.4, 1.7, leaf_light],
+		[-2.1, 1.3, 0.2, 2.0, 1.4, leaf_mat],
+		[2.1, 1.3, -0.2, 2.0, 1.4, leaf_mat2],
+		[0.2, 1.1, 1.9, 1.8, 1.3, leaf_mat2],
+		[-0.2, 1.1, -1.9, 1.8, 1.3, leaf_mat],
+	]
+	for k in range(50):
 		var spot: Vector3
 		if k < 15:
 			spot = _random_land_spot(rng, [Biome.GRASS], 120.0)
@@ -385,56 +414,66 @@ func _scatter_props() -> void:
 		var x: float = spot.x
 		var y: float = spot.y
 		var z: float = spot.z
-		var h: float = rng.randf_range(7.0, 9.5)
-		var stalk := MeshInstance3D.new()
-		stalk.name = "Bamboo%d" % k
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.32
-		cyl.bottom_radius = 0.42
-		cyl.height = h
-		stalk.mesh = cyl
-		stalk.material_override = bamboo_mat
-		stalk.position = Vector3(x, y + h * 0.5, z)
-		_near_fade(stalk)
-		add_child(stalk)
-		bamboo_positions.append(Vector3(x, y, z))
-		# Tajuk: 2 bola lonjong bertingkat (rimbun, bukan 1 jamur).
-		var canopy := MeshInstance3D.new()
-		canopy.name = "BambooLeaves%d" % k
-		var blob := SphereMesh.new()
-		blob.radius = 1.0
-		blob.height = 2.0
-		blob.radial_segments = 8
-		blob.rings = 4
-		canopy.mesh = blob
-		canopy.material_override = leaf_mat if k % 2 == 0 else leaf_mat2
+		var h: float = rng.randf_range(3.8, 4.8)
 		var cs: float = rng.randf_range(0.9, 1.15)
-		canopy.scale = Vector3(3.0 * cs, 1.6 * cs, 3.0 * cs)
-		canopy.position = Vector3(x, y + h + 0.8, z)
-		_near_fade(canopy)
-		add_child(canopy)
-		if k < 15:
-			var top2 := MeshInstance3D.new()
-			top2.name = "BambooLeaves2_%d" % k
-			top2.mesh = blob
-			top2.material_override = leaf_mat2 if k % 2 == 0 else leaf_mat
-			top2.scale = Vector3(1.9 * cs, 1.0 * cs, 1.9 * cs)
-			top2.position = Vector3(x + 0.9, y + h + 1.9, z + 0.4)
-			_near_fade(top2)
-			add_child(top2)
-			# Akar terekspos: 3 akar mencengkeram tanah di sekeliling batang.
-			for a in range(3):
-				var ang: float = TAU * float(a) / 3.0 + rng.randf() * 0.5
-				var root := MeshInstance3D.new()
-				root.name = "BambooRoot%d_%d" % [k, a]
-				var box := BoxMesh.new()
-				box.size = Vector3(0.45, 0.28, 2.4)
-				root.mesh = box
-				root.material_override = root_mat
-				root.position = Vector3(x + cos(ang) * 1.1, y + 0.08, z + sin(ang) * 1.1)
-				root.rotation = Vector3(0.0, PI / 2.0 - ang, 0.0)
-				_near_fade(root, 3.0, 1.5)
-				add_child(root)
+		var tree := Node3D.new()
+		tree.name = "Tree%d" % k
+		tree.position = Vector3(x, y, z)
+		tree.rotation = Vector3(0.0, rng.randf() * TAU, 0.0)
+		add_child(tree)
+		bamboo_positions.append(Vector3(x, y, z))
+		# Batang: silinder meruncing (pangkal 0,55 -> ujung 0,30), coklat hangat.
+		var g: float = rng.randf_range(0.9, 1.15)
+		var stalk := MeshInstance3D.new()
+		stalk.name = "TreeTrunk%d" % k
+		stalk.mesh = trunk_mesh
+		stalk.material_override = tree_trunk_mat
+		stalk.scale = Vector3(g, h, g)
+		stalk.position = Vector3(0.0, h * 0.5, 0.0)
+		_near_fade(stalk)
+		tree.add_child(stalk)
+		# Akar terekspos: 3 akar mencengkeram tanah di sekeliling batang.
+		for a in range(3):
+			var ang: float = TAU * float(a) / 3.0 + rng.randf() * 0.5
+			var r := MeshInstance3D.new()
+			r.name = "TreeRoot%d_%d" % [k, a]
+			r.mesh = root_box
+			r.material_override = root_mat
+			r.position = Vector3(cos(ang) * 1.1, 0.08, sin(ang) * 1.1)
+			r.rotation = Vector3(0.0, PI / 2.0 - ang, 0.0)
+			_near_fade(r, 3.0, 1.5)
+			tree.add_child(r)
+		# Dahan: 2 cabang miring dari ujung batang ke gumpalan kiri/kanan.
+		# Silinder sumbu-Y dimiringkan 0,55 rad ke arah gumpalan:
+		# rotation = (lean.y * 0,55, 0, -lean.x * 0,55) — Euler YXZ memetakan
+		# sumbu Y ke arah (0,55*lean.x, ~0,86, 0,55*lean.y).
+		for b in range(2):
+			var c: Array = clusters[1 + b]
+			var lean := Vector2(float(c[0]), float(c[2])).normalized()
+			var branch := MeshInstance3D.new()
+			branch.name = "TreeBranch%d_%d" % [k, b]
+			branch.mesh = branch_mesh
+			branch.material_override = tree_trunk_mat
+			branch.scale = Vector3(1.0, 2.4, 1.0)
+			branch.position = Vector3(lean.x * 0.9, h + 0.9, lean.y * 0.9)
+			branch.rotation = Vector3(lean.y * 0.55, 0.0, -lean.x * 0.55)
+			_near_fade(branch)
+			tree.add_child(branch)
+		# Tajuk: 5 gumpalan tetap + 1 gumpalan bawah di sisi acak (kiri/kanan).
+		var all_clusters: Array = clusters.duplicate()
+		var side: float = -2.5 if k % 2 == 0 else 2.5
+		var side2: float = -0.9 if k % 2 == 0 else 0.9
+		all_clusters.append([side, 0.4, side2, 1.6, 1.1, leaf_light])
+		for ci in range(all_clusters.size()):
+			var c2: Array = all_clusters[ci]
+			var blob := MeshInstance3D.new()
+			blob.name = "TreeLeaves%d_%d" % [k, ci]
+			blob.mesh = blob_mesh
+			blob.material_override = c2[5]
+			blob.scale = Vector3(float(c2[3]) * cs, float(c2[4]) * cs, float(c2[3]) * cs)
+			blob.position = Vector3(float(c2[0]) * cs, h + float(c2[1]) * cs, float(c2[2]) * cs)
+			_near_fade(blob)
+			tree.add_child(blob)
 
 	# --- Pinus: batang coklat + 3 tajuk kerucut bertingkat, di HILL/GRASS. 30 pohon.
 	for k in range(30):

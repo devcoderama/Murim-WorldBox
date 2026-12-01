@@ -184,3 +184,21 @@
   buat anchor (miss = tahan target). Tes: gdparse 3 file lulus; port Python
   rumus peta — center_on_world round-trip 600 kasus + anchor zoom/pinch
   300+300 kasus lulus; skenario danau → keluar 3D di titik danau, bukan tengah.
+
+## Hotfix v0.1.8 — Model pohon rindang ala referensi — 2 Des 2026 (permintaan user)
+- Permintaan user: model pohon dibuat seperti 5 gambar referensi (pohon rindang
+  broadleaf, bukan bambu lollipop). Model lama = batang pucat 7-9,5 m + 1 bola
+  tajuk 3 m — tajuk kecil, batang mendominasi, tidak mirip referensi sama sekali.
+- Perbaikan: batang coklat hangat meruncing 3,8-4,8 m (pangkal 0,55 -> ujung
+  0,30) + 3 akar terekspos di SEMUA pohon (dulu cuma 15 pohon tengah) + 2 dahan
+  miring dari ujung batang ke gumpalan kiri/kanan + tajuk 6 gumpalan (atas
+  terang lime, 4 sisi, 1 bawah di sisi acak) — lebar total ~8 m, tinggi total
+  ~7,5-9,5 m (sama seperti lama, jadi kamera & near-fade tidak berubah).
+  Mesh dipakai bersama semua pohon (1 CylinderMesh batang + 1 dahan +
+  1 SphereMesh tajuk + 1 BoxMesh akar). Jumlah pohon 60 -> 50 (node pohon
+  ~315 -> ~600; draw call naik tapi frustum culling membatasi yang terlihat,
+  POCO F6 sanggup). Titik hijau di Peta Jauh tetap (array bamboo_positions —
+  nama lama, isinya posisi pohon).
+- Tes: gdparse lulus; tes geometri Python — tajuk kontinu (gumpalan saling
+  tumpang tindih), ujung dahan masuk ke dalam gumpalan, pangkal dahan di dalam
+  batang; skema 3D terlampir di chat. Bukti visual = tes HP user.
