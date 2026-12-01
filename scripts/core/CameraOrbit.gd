@@ -5,13 +5,14 @@ class_name CameraOrbit
 ## Docs: docs/10-graphics-animation.md, docs/11-ui-ux-audio.md
 
 @export var target: Vector3 = Vector3.ZERO
-@export var distance: float = 80.0
+@export var distance: float = 70.0
 @export var min_distance: float = 15.0
 @export var max_distance: float = 220.0
 @export var yaw: float = 0.6
 @export var pitch: float = 0.9
 
 var camera: Camera3D
+var world: WorldGenerator
 var _dragging: bool = false
 var _last_touch_distance: float = 0.0
 var _touches: Dictionary = {}
@@ -26,11 +27,22 @@ func _ready() -> void:
 	_update_camera()
 
 func _update_camera() -> void:
-	position = target
+	# Pivot nempel di permukaan terrain supaya kamera tidak tenggelam.
+	var pivot_y: float = 0.0
+	if world != null:
+		pivot_y = world.get_height_at(target.x, target.z)
+	position = Vector3(target.x, pivot_y, target.z)
 	rotation = Vector3(0.0, yaw, 0.0)
-	# Pitch diterapkan lewat rotasi kamera lokal, bukan pivot.
-	camera.position = Vector3(0.0, 0.0, distance)
+	# Orbit beneran: posisi kamera naik mengikuti pitch, bukan cuma menunduk.
+	# pitch 0.9 rad (~51 derajat) = kamera ~55 m di atas target pada jarak 70 m.
+	camera.position = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
 	camera.rotation = Vector3(-pitch, 0.0, 0.0)
+	# Jangan sampai kamera masuk ke dalam bukit.
+	if world != null:
+		var cam_global: Vector3 = camera.global_position
+		var ground: float = world.get_height_at(cam_global.x, cam_global.z) + 3.0
+		if cam_global.y < ground:
+			camera.position.y += ground - cam_global.y
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -46,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		var mm := event as InputEventMouseMotion
 		yaw -= mm.relative.x * 0.005
-		pitch = clampf(pitch + mm.relative.y * 0.003, 0.2, 1.4)
+		pitch = clampf(pitch + mm.relative.y * 0.003, 0.35, 1.35)
 		_update_camera()
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
@@ -60,7 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_touches[sd.index] = sd.position
 		if _touches.size() == 1:
 			yaw -= sd.relative.x * 0.006
-			pitch = clampf(pitch + sd.relative.y * 0.004, 0.2, 1.4)
+			pitch = clampf(pitch + sd.relative.y * 0.004, 0.35, 1.35)
 			_update_camera()
 		elif _touches.size() == 2:
 			var points: Array = _touches.values()

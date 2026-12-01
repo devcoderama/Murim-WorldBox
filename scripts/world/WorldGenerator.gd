@@ -82,23 +82,43 @@ func _scatter_props() -> void:
 	trunk_mat.albedo_color = Color(0.45, 0.65, 0.25)
 	var rock_mat := StandardMaterial3D.new()
 	rock_mat.albedo_color = Color(0.55, 0.52, 0.48)
-	# 40 pohon bambu placeholder: silinder + kerucut, murah.
-	for k in range(40):
-		var x: float = rng.randf_range(-560.0, 560.0)
-		var z: float = rng.randf_range(-560.0, 560.0)
+	# 60 pohon bambu placeholder: batang tebal + tajuk daun kerucut, biar
+	# kebaca sebagai pohon dari jauh. 15 di antaranya sengaja dikumpul
+	# jadi rumpun dekat tengah (±120 m) supaya frame pertama tidak kosong.
+	for k in range(60):
+		var x: float
+		var z: float
+		if k < 15:
+			x = rng.randf_range(-120.0, 120.0)
+			z = rng.randf_range(-120.0, 120.0)
+		else:
+			x = rng.randf_range(-560.0, 560.0)
+			z = rng.randf_range(-560.0, 560.0)
 		var y: float = get_height_at(x, z)
 		if y > 7.0:
 			continue
 		var tree := MeshInstance3D.new()
 		tree.name = "Bamboo%d" % k
 		var trunk := CylinderMesh.new()
-		trunk.top_radius = 0.3
-		trunk.bottom_radius = 0.4
-		trunk.height = 6.0
+		trunk.top_radius = 0.45
+		trunk.bottom_radius = 0.55
+		trunk.height = 8.0
 		tree.mesh = trunk
 		tree.material_override = trunk_mat
-		tree.position = Vector3(x, y + 3.0, z)
+		tree.position = Vector3(x, y + 4.0, z)
 		add_child(tree)
+		var leaves := MeshInstance3D.new()
+		leaves.name = "BambooLeaves%d" % k
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 2.4
+		cone.height = 3.5
+		leaves.mesh = cone
+		var leaf_mat := StandardMaterial3D.new()
+		leaf_mat.albedo_color = Color(0.25, 0.55, 0.20)
+		leaves.material_override = leaf_mat
+		leaves.position = Vector3(x, y + 9.0, z)
+		add_child(leaves)
 	for k in range(20):
 		var x: float = rng.randf_range(-560.0, 560.0)
 		var z: float = rng.randf_range(-560.0, 560.0)

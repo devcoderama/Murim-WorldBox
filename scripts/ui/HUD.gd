@@ -16,38 +16,65 @@ func _ready() -> void:
 	var top := Label.new()
 	top.name = "InfoLabel"
 	top.position = Vector2(16, 16)
-	top.add_theme_font_size_override("font_size", 20)
+	top.add_theme_font_size_override("font_size", 22)
 	add_child(top)
 	info_label = top
+	# Tombol ditempel ke bawah layar (anchor bottom) supaya tidak melayang
+	# di tengah layar HP yang tinggi.
 	spawn_button = Button.new()
 	spawn_button.name = "SpawnButton"
 	spawn_button.text = "Spawn Manusia (5 Energi)"
-	spawn_button.position = Vector2(16, 560)
-	spawn_button.size = Vector2(260, 48)
+	spawn_button.anchor_top = 1.0
+	spawn_button.anchor_bottom = 1.0
+	spawn_button.offset_left = 16
+	spawn_button.offset_top = -148
+	spawn_button.offset_right = 316
+	spawn_button.offset_bottom = -96
+	spawn_button.add_theme_font_size_override("font_size", 22)
 	spawn_button.pressed.connect(_on_spawn_pressed)
 	add_child(spawn_button)
 	pause_button = Button.new()
 	pause_button.text = "Pause"
-	pause_button.position = Vector2(16, 620)
-	pause_button.size = Vector2(80, 48)
+	pause_button.anchor_top = 1.0
+	pause_button.anchor_bottom = 1.0
+	pause_button.offset_left = 16
+	pause_button.offset_top = -80
+	pause_button.offset_right = 104
+	pause_button.offset_bottom = -24
+	pause_button.add_theme_font_size_override("font_size", 22)
 	pause_button.pressed.connect(func() -> void: _set_speed(0.0))
 	add_child(pause_button)
 	speed1_button = Button.new()
 	speed1_button.text = "1x"
-	speed1_button.position = Vector2(104, 620)
-	speed1_button.size = Vector2(80, 48)
+	speed1_button.anchor_top = 1.0
+	speed1_button.anchor_bottom = 1.0
+	speed1_button.offset_left = 112
+	speed1_button.offset_top = -80
+	speed1_button.offset_right = 200
+	speed1_button.offset_bottom = -24
+	speed1_button.add_theme_font_size_override("font_size", 22)
 	speed1_button.pressed.connect(func() -> void: _set_speed(1.0))
 	add_child(speed1_button)
 	speed2_button = Button.new()
 	speed2_button.text = "2x"
-	speed2_button.position = Vector2(192, 620)
-	speed2_button.size = Vector2(80, 48)
+	speed2_button.anchor_top = 1.0
+	speed2_button.anchor_bottom = 1.0
+	speed2_button.offset_left = 208
+	speed2_button.offset_top = -80
+	speed2_button.offset_right = 296
+	speed2_button.offset_bottom = -24
+	speed2_button.add_theme_font_size_override("font_size", 22)
 	speed2_button.pressed.connect(func() -> void: _set_speed(2.0))
 	add_child(speed2_button)
 	speed5_button = Button.new()
 	speed5_button.text = "5x"
-	speed5_button.position = Vector2(280, 620)
-	speed5_button.size = Vector2(80, 48)
+	speed5_button.anchor_top = 1.0
+	speed5_button.anchor_bottom = 1.0
+	speed5_button.offset_left = 304
+	speed5_button.offset_top = -80
+	speed5_button.offset_right = 392
+	speed5_button.offset_bottom = -24
+	speed5_button.add_theme_font_size_override("font_size", 22)
 	speed5_button.pressed.connect(func() -> void: _set_speed(5.0))
 	add_child(speed5_button)
 
@@ -77,6 +104,11 @@ func _process(_delta: float) -> void:
 func _on_spawn_pressed() -> void:
 	if game_manager == null:
 		return
+	# Tap lagi saat mode spawn aktif = batal.
+	if game_manager.spawn_mode:
+		game_manager.set_spawn_mode(false)
+		set_spawn_mode(false)
+		return
 	if game_manager.god_powers == null or not game_manager.god_powers.can_spawn_manusia():
 		return
 	game_manager.set_spawn_mode(true)
@@ -86,7 +118,7 @@ func set_spawn_mode(enabled: bool) -> void:
 	if spawn_button == null:
 		return
 	if enabled:
-		spawn_button.text = "Tap di tanah untuk spawn..."
+		spawn_button.text = "Tap tanah untuk spawn (tap lagi = batal)"
 	else:
 		spawn_button.text = "Spawn Manusia (5 Energi)"
 

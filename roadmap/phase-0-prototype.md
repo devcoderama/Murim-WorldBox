@@ -37,3 +37,11 @@
 - Godot 4.4 headless `--import` sukses, exit 0.
 - Godot 4.4 headless jalankan `scenes/main.tscn` sukses, exit 0, tanpa script error, log `Murim-WorldBox Fase 0 jalan: 20 NPC awal`.
 - Belum dites di HP Android asli — itu langkah selanjutnya sebelum Fase 1.
+
+## Hotfix kamera & visibilitas — 1 Des 2026 (tes HP pertama)
+- Laporan dari HP: frame pertama cuma tanah hijau datar + garis-garis tipis, NPC tidak kelihatan.
+- Penyebab: `CameraOrbit._update_camera()` cuma memutar kamera, posisinya tetap di permukaan tanah (y=0) — pitch tidak menaikkan kamera.
+- Perbaikan: orbit beneran (posisi kamera = target + (0, sin(pitch)*jarak, cos(pitch)*jarak)), pivot nempel ke tinggi terrain, kamera tidak boleh masuk bukit, pitch di-clamp 0.35–1.35 rad, jarak awal 70 m.
+- NPC awal dikumpul ±150 m dari tengah (jalan-jalannya tetap ±400 m), jubah warna-warni biar kelihatan dari jauh.
+- Bambu: batang lebih tebal (8 m) + tajuk daun kerucut, 60 pohon, 15 di antaranya rumpun dekat tengah.
+- HUD: tombol ditempel ke bawah layar (anchor bottom), tombol spawn bisa tap lagi untuk batal.

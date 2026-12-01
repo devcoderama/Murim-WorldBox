@@ -27,9 +27,12 @@ func _ready() -> void:
 	hud = $HUD as CanvasLayer
 	if hud != null and hud.has_method("bind"):
 		hud.bind(self)
+	camera_orbit.world = world
+	# NPC awal dikumpul di dekat tengah (±150 m) supaya langsung kelihatan
+	# di frame pertama — jalan-jalannya tetap bisa sampai ±400 m.
 	for i in range(initial_npc_count):
-		var x: float = _rng.randf_range(-400.0, 400.0)
-		var z: float = _rng.randf_range(-400.0, 400.0)
+		var x: float = _rng.randf_range(-150.0, 150.0)
+		var z: float = _rng.randf_range(-150.0, 150.0)
 		var y: float = world.get_height_at(x, z)
 		spawn_pendekar(Vector3(x, y, z))
 	print("Murim-WorldBox Fase 0 jalan: %d NPC awal" % npc_count)
@@ -38,8 +41,8 @@ func spawn_pendekar(at: Vector3) -> void:
 	var npc := PendekarScene.instantiate() as Pendekar
 	npc.world = world
 	npc.pendekar_name = "Murid %d" % (npc_count + 1)
-	# Jubah acak: putih / biru / abu — placeholder, warna sekte di Fase 2.
-	var colors: Array[Color] = [Color(0.85, 0.85, 0.90), Color(0.55, 0.65, 0.90), Color(0.70, 0.70, 0.70)]
+	# Jubah warna-warni biar NPC kelihatan dari jauh — placeholder, warna sekte di Fase 2.
+	var colors: Array[Color] = [Color(0.75, 0.20, 0.20), Color(0.20, 0.35, 0.80), Color(0.20, 0.60, 0.30), Color(0.85, 0.65, 0.20), Color(0.50, 0.30, 0.70), Color(0.85, 0.85, 0.90)]
 	npc.robe_color = colors[_rng.randi_range(0, colors.size() - 1)]
 	add_child(npc)
 	npc.global_position = at
