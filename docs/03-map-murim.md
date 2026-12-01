@@ -74,6 +74,17 @@ Gunung lain: Wudangshan (Hubei), Emeishan (Sichuan, 3.099 m), Qingchengshan (Sic
 
 **Layout peta di game (implementasi Godot):** peta dibagi provinsi seperti tabel di atas, tiap provinsi punya ibukota + kota pasar kaki gunung + markas sekte di gunungnya. Sungai Kuning & Yangtze adalah penghalang nyata (titik feri, tol bandit, banjir/beku musiman), jalur gunung Qinling & Three Gorges lambat, dan ada penginapan / biro pengawalan tiap 80–120 li sebagai struktur quest alami.
 
+## Catatan implementasi — air & satu sumber data (Tugas A, 1 Des 2026)
+- Satu sumber data tile: `WorldGenerator` — `get_height_at()`, `get_biome_at()`,
+  `is_water_at()`, `tile_color()`. Peta Jauh pixel dan terrain 3D membaca fungsi
+  yang sama; tidak ada lagi data air terpisah (dulu danau cuma cakram melayang).
+- 2 danau: cekungan terendah di daratan, diukir 4 m ke heightmap; permukaan air
+  1,5 m di atas dasar ukiran. Bukan nama kanonik — danau visual.
+- Laut mengelilingi pulau: tepi peta tenggelam (falloff 480–640 m) sampai
+  `SEA_LEVEL = -2.5`; bidang laut yang sama menutup sampai 3000 m.
+  Ini batas dunia dewa (gameplay), bukan geografi kanonik — Jungwon aslinya
+  daratan; laut di sini = tepi peta ala WorldBox.
+
 ---
 
 *Sumber: `GAME_DESIGN.md` v1.3 — kalau ada konflik, file ini yang jadi acuan untuk fitur ini, dan laporkan konfliknya di PR / commit message.*

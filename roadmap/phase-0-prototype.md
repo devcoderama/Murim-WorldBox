@@ -98,3 +98,32 @@
 - APK debug mulai v0.1.4 ditaruh di GitHub Release (bukan cuma lampiran chat),
   karena MCP GitHub tidak punya tool create/upload release — rilis dibuat lewat
   browser di github.com (user sudah login di sana).
+
+## Tugas A — Render map konsisten & hidup — 1 Des 2026 (spesifikasi user)
+- Investigasi (Langkah 0): akar masalah tiap bug —
+  1. Danau di peta vs dataran hijau di 3D: danau cuma cakram melayang di
+     basin+0.5 tanpa ukiran terrain (tepi cakram terkubur / tersembunyi),
+     dan tidak ada laut di 3D. Peta & 3D baca data berbeda.
+  2. Objek hampir hitam: `ambient_light_source = 2` (COLOR) padahal maksudnya
+     SKY (3), tanpa `ambient_light_color` eksplisit → sisi gelap cuma dapat
+     ambient abu default + tonemap Filmic → nyaris hitam. Emission v0.1.4
+     cuma plester.
+  3. Terrain datar + strip abu-abu: `get_noise_2d(x*0.02, z*0.02)` dengan
+     frequency 0.004 = frekuensi efektif 8e-5 (panjang gelombang ~12,5 km
+     vs peta 1,28 km) → terrain hampir bidang miring. Strip = tepi dataran
+     jauh tanpa fog/laut.
+  4. Zoom ke tengah layar: pinch/wheel zoom di sekitar target kamera,
+     tanpa anchor; v0.1.4 cuma pakai tengah layar peta.
+  5. Hint numpuk label tahun: hint di atas-tengah, satu garis dengan info.
+  6. Objek raksasa di dekat kamera: tidak ada near-fade; min distance 15 m.
+- Perbaikan: satu sumber data tile (`get_height_at` / `get_biome_at` /
+  `is_water_at` / `tile_color`); danau diukir 4 m; laut SEA_LEVEL -2.5
+  + falloff tepi 480–640 m; noise 3 oktaf; warna biome smoothstep;
+  ambient SKY 0.85; matahari pitch -50°; fog depth 250–1400 m warna horizon;
+  shader air (fresnel + normal bergerak); shader angin daun/rumput;
+  visibility-range fade 6 m; scatter per-biome; rumput/alang MultiMesh.
+- Tes headless: tinggi min -8.4 / max 18.4 / mean 4.9 (dulu hampir datar),
+  air 11.8% area, 2 danau is_water=true + tile biru, tepi peta = laut,
+  world children 315, tanpa script error.
+- FPS: tidak bisa diukur di VM headless (tanpa GPU); label FPS ditambah di
+  HUD kanan atas untuk ukur di HP. Target GDD tetap 60 FPS / 150 NPC.

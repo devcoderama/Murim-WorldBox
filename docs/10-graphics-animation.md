@@ -26,6 +26,25 @@
 
 ---
 
+## Catatan implementasi — render konsisten & hidup (Tugas A, 1 Des 2026)
+- Lighting: ambient dari SKY (`ambient_light_source = 3`, energy 0.85) — dulu
+  salah set ke COLOR (2) tanpa warna eksplisit, itu akar objek hampir hitam.
+  Matahari pitch -50°, energy 1.1, shadow hanya 150 m (dekat kamera).
+  Fog depth (250–1400 m) warna horizon langit — tidak ada lagi strip abu-abu.
+- Terrain: noise 3 oktaf (0.004 / 0.012 / 0.03) + offset; dulu frekuensi
+  dikali 0.02 dua kali sehingga terrain hampir datar. Warna biome transisi
+  halus (smoothstep). Normal flat per-quad.
+- Air: shader spatial sederhana — biru transparan, fresnel tepi terang,
+  normal bergerak pelan. Danau + laut pakai material yang sama.
+- Angin: vertex shader goyang untuk daun & rumput (fase dari posisi dunia).
+- Objek dekat kamera: visibility-range fade (mulai 6 m, margin 3 m).
+- Scatter per-biome: bambu di rumput, pinus di bukit, semak di rumput/pasir,
+  batu kebanyakan di gunung, alang-alang di tepi air; tidak ada props di air.
+  Variasi acak skala/rotasi/warna +-15%.
+- Rumput & alang-alang: MultiMesh (700 + 200), bilah quad bersilangan.
+- FPS: label FPS di HUD kanan atas (alat ukur di HP; VM headless tanpa GPU
+  tidak bisa mengukur FPS).
+
 ---
 
 *Sumber: `GAME_DESIGN.md` v1.3 — kalau ada konflik, file ini yang jadi acuan untuk fitur ini, dan laporkan konfliknya di PR / commit message.*

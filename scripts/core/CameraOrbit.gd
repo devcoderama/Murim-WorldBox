@@ -22,7 +22,7 @@ func _ready() -> void:
 	camera.name = "Camera3D"
 	camera.fov = 55.0
 	camera.near = 0.5
-	camera.far = 1000.0
+	camera.far = 3000.0 # laut sampai 3000 m + fog, biar horizon bukan void
 	add_child(camera)
 	_update_camera()
 

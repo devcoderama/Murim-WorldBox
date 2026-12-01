@@ -60,21 +60,21 @@ func setup(gm: GameManager, w: WorldGenerator) -> void:
 	_generate_map()
 
 func _generate_map() -> void:
-	# 1 piksel = 1 tile 10 m, di-sample dari noise yang sama dengan terrain 3D.
+	# 1 piksel = 1 tile 10 m, dari data tile yang SAMA dengan terrain 3D
+	# (tinggi + biome + air) — jadi peta dan 3D tidak bisa beda.
 	var img := Image.create(TILES, TILES, false, Image.FORMAT_RGB8)
 	var half: float = TILES * TILE_METERS * 0.5
 	for ty in range(TILES):
 		for tx in range(TILES):
 			var wx: float = -half + (float(tx) + 0.5) * TILE_METERS
 			var wz: float = -half + (float(ty) + 0.5) * TILE_METERS
-			img.set_pixel(tx, ty, world.color_for_height(world.get_height_at(wx, wz), wx, wz))
+			img.set_pixel(tx, ty, world.tile_color(wx, wz))
 	map_texture = ImageTexture.create_from_image(img)
 
-func screen_center_world() -> Vector3:
-	# Titik dunia yang lagi di tengah layar peta — ini yang dibuka di 3D
-	# pas keluar dari mode peta (biar zoom ke danau beneran buka danau).
-	var center: Vector2 = get_viewport_rect().size * 0.5
-	var tile: Vector2 = (center - map_offset) / map_zoom
+func screen_point_to_world(screen_pos: Vector2) -> Vector3:
+	# Titik dunia di bawah satu titik layar peta — dipakai zoom-to-cursor
+	# (Tugas B): keluar mode peta langsung ke titik yang dicubit.
+	var tile: Vector2 = (screen_pos - map_offset) / map_zoom
 	var half: float = TILES * TILE_METERS * 0.5
 	var wx: float = clampf(tile.x * TILE_METERS - half, -600.0, 600.0)
 	var wz: float = clampf(tile.y * TILE_METERS - half, -600.0, 600.0)
@@ -82,6 +82,9 @@ func screen_center_world() -> Vector3:
 	if world != null:
 		wy = world.get_height_at(wx, wz)
 	return Vector3(wx, wy, wz)
+
+func screen_center_world() -> Vector3:
+	return screen_point_to_world(get_viewport_rect().size * 0.5)
 
 func center_map() -> void:
 	# Peta muat lebar layar, di tengah; laut biru mengisi sisanya.
@@ -107,9 +110,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, vp), OCEAN_COLOR)
 	draw_texture_rect(map_texture, Rect2(map_offset, Vector2(TILES, TILES) * map_zoom), false)
 	if world != null:
-		for w in world.water_discs:
-			var c: Vector2 = _world_to_map(Vector3(w.x, 0.0, w.y))
-			draw_circle(c, w.z / TILE_METERS * map_zoom, Color(0.20, 0.50, 0.80))
 		for r in world.rock_positions:
 			_draw_tile_dot(r, Color(0.45, 0.45, 0.45), 0.45)
 		for b in world.bamboo_positions:

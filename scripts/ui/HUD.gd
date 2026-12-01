@@ -6,11 +6,13 @@ class_name HUD
 var game_manager: GameManager
 var info_label: Label
 var pixel_map: PixelMap
+var fps_label: Label
 var spawn_button: Button
 var pause_button: Button
 var speed1_button: Button
 var speed2_button: Button
 var speed5_button: Button
+var _fps_timer: float = 0.0
 
 func _ready() -> void:
 	# Dibangun via kode supaya scene HUD tetap kecil di Fase 0.
@@ -24,6 +26,18 @@ func _ready() -> void:
 	top.add_theme_font_size_override("font_size", 22)
 	add_child(top)
 	info_label = top
+	# FPS kecil di kanan atas — alat ukur performa (Tugas A7), dibaca di HP.
+	fps_label = Label.new()
+	fps_label.name = "FpsLabel"
+	fps_label.anchor_left = 1.0
+	fps_label.anchor_right = 1.0
+	fps_label.offset_left = -160
+	fps_label.offset_right = -16
+	fps_label.offset_top = 16
+	fps_label.offset_bottom = 48
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fps_label.add_theme_font_size_override("font_size", 20)
+	add_child(fps_label)
 	# Tombol ditempel ke bawah layar (anchor bottom) supaya tidak melayang
 	# di tengah layar HP yang tinggi.
 	spawn_button = Button.new()
@@ -104,9 +118,13 @@ func refresh() -> void:
 		energy = gp.energy
 	info_label.text = "Tahun %d — %s\nPenduduk: %d\nEnergi Dewa: %d / 100" % [year, season, game_manager.npc_count, int(energy)]
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Refresh ringan tiap frame untuk Energi Dewa & tahun — murah, cuma 1 label.
 	refresh()
+	_fps_timer += delta
+	if _fps_timer >= 0.5 and fps_label != null:
+		_fps_timer = 0.0
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 func _on_spawn_pressed() -> void:
 	if game_manager == null:
