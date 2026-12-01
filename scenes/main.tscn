@@ -1,0 +1,50 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/GameManager.gd" id="1_gm"]
+[ext_resource type="Script" path="res://scripts/world/WorldGenerator.gd" id="2_wg"]
+[ext_resource type="Script" path="res://scripts/core/CameraOrbit.gd" id="3_co"]
+[ext_resource type="Script" path="res://scripts/core/TimeManager.gd" id="4_tm"]
+[ext_resource type="Script" path="res://scripts/powers/GodPowers.gd" id="5_gp"]
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="6_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.35, 0.65, 0.95, 1)
+sky_horizon_color = Color(0.75, 0.85, 0.95, 1)
+ground_bottom_color = Color(0.25, 0.30, 0.20, 1)
+ground_horizon_color = Color(0.75, 0.85, 0.95, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_gm")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2_wg")
+
+[node name="CameraOrbit" type="Node3D" parent="."]
+script = ExtResource("3_co")
+
+[node name="TimeManager" type="Node" parent="."]
+script = ExtResource("4_tm")
+
+[node name="GodPowers" type="Node" parent="."]
+script = ExtResource("5_gp")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("6_hud")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7071, -0.5, 0.5, 0, 0.7071, 0.7071, -0.7071, -0.5, 0.5, 0, 80, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")

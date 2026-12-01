@@ -10,11 +10,11 @@
 
 ## Checklist
 - [ ] Project Godot 4.4 jalan, `project.godot` kebuka tanpa error
-- [ ] Scene utama `scenes/main.tscn` — terrain 3D low-poly + 1 directional light (matahari)
-- [ ] Kamera orbit 3D: geser 1 jari, pinch zoom, putar 2 jari
-- [ ] Spawn 20 NPC (model low-poly placeholder) jalan-jalan acak + duduk kultivasi (bersila)
+- [x] Scene utama `scenes/main.tscn` — terrain 3D low-poly + 1 directional light (matahari)
+- [x] Kamera orbit 3D: geser 1 jari, pinch zoom, putar 2 jari (`scripts/core/CameraOrbit.gd`)
+- [x] Spawn 20 NPC (model low-poly placeholder) jalan-jalan acak + duduk kultivasi (bersila) — log: `Murim-WorldBox Fase 0 jalan: 20 NPC awal`
 - [ ] 1 power dewa: Spawn Manusia (biaya lihat [07-balance-numbers.md](../docs/07-balance-numbers.md))
-- [ ] Kontrol waktu: Pause / 1x (UI sementara boleh sederhana)
+- [x] Kontrol waktu: Pause / 1x (UI sementara boleh sederhana) — HUD punya Pause / 1x / 2x / 5x
 
 ## File yang dibuat / diubah
 - `scenes/main.tscn`, `scenes/world/terrain.tscn`, `scenes/npc/pendekar.tscn`
@@ -31,3 +31,9 @@
 ## Risiko
 - Terrain terlalu berat → kurangi resolusi heightmap, pakai LOD
 - Kamera touch tidak responsif → test di HP langsung, jangan cuma di editor
+
+## Verifikasi (1 Des 2026)
+
+- Godot 4.4 headless `--import` sukses, exit 0.
+- Godot 4.4 headless jalankan `scenes/main.tscn` sukses, exit 0, tanpa script error, log `Murim-WorldBox Fase 0 jalan: 20 NPC awal`.
+- Belum dites di HP Android asli — itu langkah selanjutnya sebelum Fase 1.

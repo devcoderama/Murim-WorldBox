@@ -25,7 +25,9 @@ Isinya: aturan dunia, sistem kultivasi (8 realm), 8 sekte, Kekuatan Dewa, perang
 3. Buka `project.godot` di Godot
 4. Jalankan scene `scenes/main.tscn`
 
-> Prototype masih tahap awal — Fase 0: terrain 3D + kamera orbit + spawn NPC.
+> **Fase 0 selesai (1 Des 2026, diverifikasi headless Godot 4.4):** terrain 3D + kamera orbit + 20 NPC jalan & kultivasi + power Spawn Manusia + HUD + kontrol waktu Pause/1x/2x/5x.
+>
+> Cara test: buka `project.godot` di Godot 4.4, jalankan `scenes/main.tscn`. Atau headless: `godot --headless --path . res://scenes/main.tscn --quit-after 5`.
 
 ## Roadmap
 
