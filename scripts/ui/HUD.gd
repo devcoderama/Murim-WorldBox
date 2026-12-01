@@ -22,7 +22,9 @@ func _ready() -> void:
 	add_child(pixel_map)
 	var top := Label.new()
 	top.name = "InfoLabel"
-	top.position = Vector2(16, 16)
+	# Hormati safe area / notch: label tidak ketutup poni kamera HP.
+	var safe: Rect2 = DisplayServer.get_display_safe_area()
+	top.position = Vector2(maxf(16.0, safe.position.x + 8.0), maxf(16.0, safe.position.y + 8.0))
 	top.add_theme_font_size_override("font_size", 22)
 	add_child(top)
 	info_label = top
