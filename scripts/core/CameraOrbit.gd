@@ -4,12 +4,17 @@ class_name CameraOrbit
 ## Geser 1 jari / drag mouse = putar, pinch / wheel = zoom, geser 2 jari = geser target.
 ##
 ## Model zoom (diambil dari Game-WorldBox, repo devcoderama/Game-WorldBox):
-## kamera = titik tengah (target) + jarak. Zoom-to-cursor dihitung dari SATU
-## referensi yang disimpan saat gesture mulai — titik dunia di bawah titik
-## gesture + jarak jari + jarak kamera — lalu tiap frame dihitung ulang dari
-## referensi itu. Tanpa akumulasi per frame, jadi tidak bisa drift atau loncat.
-## Wheel / double-tap: anchor + zoom halus (~0.25 detik). Pinch: tanpa
-## smoothing — smoothing bikin anchor ketinggalan jari.
+## kamera = titik tengah (target) + jarak. Zoom-to-cursor dihitung ATOMIK
+## ala zoomStep Game-WorldBox: titik dunia di bawah kursor dihitung SEBELUM
+## zoom, jarak diubah, target digeser SEKALI supaya titik itu tetap di bawah
+## kursor. Tanpa smoothing per-frame (Hotfix v0.1.7): smoothing + koreksi
+## anchor tiap frame = feedback loop — ray-march terkuantisasi + clamp-Y
+## kamera saling kejar, hasilnya loncat. Pinch: referensi tunggal saat
+## gesture mulai (titik dunia di bawah midpoint + jarak jari + jarak kamera),
+## tiap frame dihitung ulang dari referensi itu, tanpa akumulasi.
+## Ray-march langkah adaptif (kecil dekat, besar jauh) + TIDAK ADA fallback
+## bidang buat anchor: ray yang miss (langit / grazing) = tahan target,
+## jangan pernah teleport ke tengah.
 ## Docs: docs/10-graphics-animation.md, docs/11-ui-ux-audio.md
 
 @export var target: Vector3 = Vector3.ZERO
@@ -26,6 +31,7 @@ var zoom_anchor: Vector3 = Vector3.ZERO
 var zoom_anchor_screen: Vector2 = Vector2.ZERO
 var zoom_anchor_valid: bool = false
 var select_mode: bool = false # true saat mode Spawn aktif — double-tap zoom dimatikan
+var input_blocked: bool = false # true saat mode Peta Jauh — input 3D dimatikan total
 
 var _dragging: bool = false
 var _touches: Dictionary = {}
@@ -45,22 +51,6 @@ func _ready() -> void:
 	camera.far = 3000.0 # laut sampai 3000 m + fog, biar horizon bukan void
 	add_child(camera)
 	_update_camera()
-
-func _process(delta: float) -> void:
-	# Zoom halus (smoothing): distance mengejar target_distance, ~0.25 detik.
-	# Selama bergerak, anchor dijaga supaya titik di bawah jari tidak geser.
-	# Saat pinch aktif tidak ada smoothing — pinch mengatur distance langsung.
-	if _pinch_active:
-		return
-	if absf(distance - target_distance) > 0.02:
-		distance = lerpf(distance, target_distance, 1.0 - exp(-12.0 * delta))
-		if absf(distance - target_distance) <= 0.05:
-			distance = target_distance
-		_update_camera()
-		if zoom_anchor_valid:
-			_apply_anchor()
-	else:
-		zoom_anchor_valid = false
 
 func _update_camera() -> void:
 	# Pivot nempel di permukaan terrain supaya kamera tidak tenggelam.
@@ -95,25 +85,31 @@ func reset_touch_state() -> void:
 
 # ------------------------------------------------------------ zoom-to-cursor --
 
-func _ray_to_terrain(screen_pos: Vector2) -> Vector3:
+func _try_ray_to_terrain(screen_pos: Vector2) -> Vector3:
 	# Ray-march dari kamera lewat titik layar ke terrain (fungsi tinggi).
-	# Fallback: bidang datar setinggi target kamera (kalau ray ke langit).
+	# Langkah ADAPTIF: 1 m di dekat kamera, membesar sampai 6 m jauh-jauh —
+	# langkah tetap 6 m bisa melompati punggungan saat ray grazing (titik
+	# layar atas / jarak jauh), lalu jatuh ke fallback dan anchor mendarat
+	# di tengah peta (bug lingkaran -> X).
+	# Return Vector3.INF kalau ray tidak kena terrain (langit): pemanggil
+	# WAJIB menangani miss — JANGAN PERNAH pakai fallback bidang/tengah
+	# buat anchor.
 	if camera == null or world == null:
-		return target
+		return Vector3.INF
 	var origin: Vector3 = camera.project_ray_origin(screen_pos)
 	var dir: Vector3 = camera.project_ray_normal(screen_pos)
-	var step: float = 6.0
 	var t: float = 0.0
 	var prev_p: Vector3 = origin
-	while t < 1200.0:
+	while t < 2000.0:
+		var step: float = clampf(1.0 + t * 0.01, 1.0, 6.0)
 		t += step
 		var p: Vector3 = origin + dir * t
 		var above: float = p.y - world.get_height_at(p.x, p.z)
 		if above <= 0.0:
-			# Biseksi 6x antara prev_p (di atas) dan p (di bawah).
+			# Biseksi 8x antara prev_p (di atas) dan p (di bawah).
 			var lo: Vector3 = prev_p
 			var hi: Vector3 = p
-			for i in range(6):
+			for i in range(8):
 				var mid: Vector3 = (lo + hi) * 0.5
 				if mid.y - world.get_height_at(mid.x, mid.z) > 0.0:
 					lo = mid
@@ -121,32 +117,48 @@ func _ray_to_terrain(screen_pos: Vector2) -> Vector3:
 					hi = mid
 			return (lo + hi) * 0.5
 		prev_p = p
-	var plane := Plane(Vector3.UP, world.get_height_at(target.x, target.z))
-	var hit = plane.intersects_ray(origin, dir)
-	if hit != null:
-		return hit
-	return target
+	return Vector3.INF
 
-func _begin_anchor(screen_pos: Vector2) -> void:
-	zoom_anchor = _ray_to_terrain(screen_pos)
+func _begin_anchor(screen_pos: Vector2) -> bool:
+	# Simpan titik dunia di bawah kursor sebagai anchor zoom.
+	# Return false kalau ray miss (langit) — zoom tetap jalan tapi tanpa
+	# koreksi anchor (zoom ke target sekarang, bukan teleport ke tengah).
+	var p: Vector3 = _try_ray_to_terrain(screen_pos)
+	if p == Vector3.INF:
+		zoom_anchor_valid = false
+		return false
+	zoom_anchor = p
 	zoom_anchor_screen = screen_pos
 	zoom_anchor_valid = true
+	return true
 
 func _apply_anchor() -> void:
 	# Anchor harus tetap di bawah jari: geser target sebesar selisih
 	# titik terrain yang sekarang ada di bawah titik layar yang sama.
+	# Dipanggil SEKALI per event zoom — kalau ray miss, target TIDAK
+	# digeser (bukan teleport ke tengah).
 	if not zoom_anchor_valid:
 		return
-	var now: Vector3 = _ray_to_terrain(zoom_anchor_screen)
+	var now: Vector3 = _try_ray_to_terrain(zoom_anchor_screen)
+	if now == Vector3.INF:
+		return
 	target += zoom_anchor - now
 	_clamp_target()
 	_update_camera()
 
 func _zoom_toward(screen_pos: Vector2, factor: float) -> void:
 	# factor < 1 = zoom in, > 1 = zoom out. Anchor di titik layar itu.
-	# Dipakai wheel & double-tap — gesture diskrit, jadi smoothing oke.
-	_begin_anchor(screen_pos)
-	target_distance = clampf(target_distance * factor, min_distance, max_distance)
+	# Dipakai wheel & double-tap. ATOMIK ala Game-WorldBox zoomStep:
+	# jarak diubah seketika + koreksi anchor sekali — tanpa lerp per-frame.
+	# (Lerp 0,25 dtk + koreksi anchor tiap frame = feedback loop yang
+	# bikin zoom loncat; lihat Hotfix v0.1.7.)
+	var anchor_ok: bool = _begin_anchor(screen_pos)
+	var new_distance: float = clampf(target_distance * factor, min_distance, max_distance)
+	distance = new_distance
+	target_distance = new_distance
+	_update_camera()
+	if anchor_ok:
+		_apply_anchor()
 
 func _start_pinch() -> void:
 	# Referensi pinch (ala Game-WorldBox pinchInfo): titik dunia di bawah
@@ -155,7 +167,16 @@ func _start_pinch() -> void:
 		return
 	var points: Array = _touches.values()
 	var mid: Vector2 = ((points[0] as Vector2) + (points[1] as Vector2)) * 0.5
-	_pinch_anchor = _ray_to_terrain(mid)
+	var hit: Vector3 = _try_ray_to_terrain(mid)
+	if hit == Vector3.INF:
+		# Midpoint di atas langit — pakai titik target (tengah layar) jadi
+		# anchor, pinch tetap jalan sebagai zoom-ke-tengah, bukan miss.
+		if world != null:
+			_pinch_anchor = Vector3(target.x, world.get_height_at(target.x, target.z), target.z)
+		else:
+			_pinch_anchor = target
+	else:
+		_pinch_anchor = hit
 	_pinch_dist = (points[0] as Vector2).distance_to(points[1] as Vector2)
 	_pinch_distance = distance
 	_pinch_active = true
@@ -164,13 +185,16 @@ func _start_pinch() -> void:
 func _pinch_frame(mid: Vector2, d: float) -> void:
 	# Tiap frame dihitung ulang dari referensi awal — midpoint bergeser =
 	# pan, jari merenggang = zoom in. Tidak ada akumulasi, tidak ada
-	# koreksi ganda, jadi tidak loncat.
+	# koreksi ganda, jadi tidak loncat. Kalau ray midpoint miss, tahan
+	# target frame ini (jangan teleport) — frame berikut bisa kena lagi.
 	if d <= 0.0 or _pinch_dist <= 0.0:
 		return
 	distance = clampf(_pinch_distance * (_pinch_dist / d), min_distance, max_distance)
 	target_distance = distance
 	_update_camera()
-	var now: Vector3 = _ray_to_terrain(mid)
+	var now: Vector3 = _try_ray_to_terrain(mid)
+	if now == Vector3.INF:
+		return
 	target += _pinch_anchor - now
 	_clamp_target()
 	_update_camera()
@@ -184,6 +208,13 @@ func _end_pinch() -> void:
 # ------------------------------------------------------------------- input ---
 
 func _unhandled_input(event: InputEvent) -> void:
+	# FIREWALL INPUT (Hotfix v0.1.7): saat mode Peta Jauh, SEMUA input 3D
+	# mati — PixelMap sudah menangani eventnya sendiri + menandainya
+	# handled, tapi sabuk pengaman kedua ini menutup jalur kalau ada event
+	# yang lolos (tanpa ini, pinch di peta ikut menggerakkan kamera 3D di
+	# background sampai distance < 150 dan peta ketutup paksa ke tengah).
+	if input_blocked:
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		# Event mouse hasil emulasi touch diabaikan — touch ditangani jalurnya sendiri.

@@ -95,18 +95,33 @@ func screen_point_to_world(screen_pos: Vector2) -> Vector3:
 func screen_center_world() -> Vector3:
 	return screen_point_to_world(get_viewport_rect().size * 0.5)
 
-func center_map() -> void:
-	# Peta muat lebar layar, di tengah; laut biru mengisi sisanya.
-	var vp: Vector2 = get_viewport_rect().size
-	map_zoom = clampf(vp.x / float(TILES), MIN_ZOOM, MAX_ZOOM)
-	var map_size: Vector2 = Vector2(TILES, TILES) * map_zoom
-	map_offset = (vp - map_size) * 0.5
+func _reset_hint() -> void:
 	# Hint kontrol muncul lagi tiap masuk mode peta, lalu hilang sendiri.
 	_hint_time = 0.0
 	_hint_hidden = false
 	if hint_label != null:
 		hint_label.visible = true
 		hint_label.modulate.a = 1.0
+
+func center_map() -> void:
+	# Peta muat lebar layar, di tengah; laut biru mengisi sisanya.
+	var vp: Vector2 = get_viewport_rect().size
+	map_zoom = clampf(vp.x / float(TILES), MIN_ZOOM, MAX_ZOOM)
+	var map_size: Vector2 = Vector2(TILES, TILES) * map_zoom
+	map_offset = (vp - map_size) * 0.5
+	_reset_hint()
+	queue_redraw()
+
+func center_on_world(world_pos: Vector3, zoom: float) -> void:
+	# Buka peta dengan satu titik dunia TEPAT di tengah layar — dipakai saat
+	# masuk dari 3D supaya titik yang sedang dilihat tidak hilang (sebelumnya
+	# center_map() selalu membuka peta utuh di tengah). Kebalikan persis dari
+	# screen_point_to_world(): titik itu harus kembali ke tengah layar.
+	map_zoom = clampf(zoom, MIN_ZOOM, MAX_ZOOM)
+	var half: float = TILES * TILE_METERS * 0.5
+	var tile: Vector2 = Vector2((world_pos.x + half) / TILE_METERS, (world_pos.z + half) / TILE_METERS)
+	map_offset = get_viewport_rect().size * 0.5 - tile * map_zoom
+	_reset_hint()
 	queue_redraw()
 
 func _hide_hint() -> void:
@@ -216,6 +231,13 @@ func _gui_input(event: InputEvent) -> void:
 	# Touch ditangani langsung (ScreenTouch/ScreenDrag), BUKAN lewat emulasi
 	# mouse + MagnifyGesture: emulasi mouse ikut menggeser peta saat pinch
 	# (bug v0.1.5 — danau geser dari bawah jari, zoom malah buka tengah peta).
+	# FIREWALL INPUT (Hotfix v0.1.7): tiap event yang ditangani di sini WAJIB
+	# set_input_as_handled() — kalau tidak, event yang sama diteruskan ke
+	# _unhandled_input dan CameraOrbit ikut mencubit/memutar di background:
+	# pinch 3D itu menurunkan distance < 150 sehingga GameManager keluar
+	# mode peta TANPA fokus (= tengah layar, tanda X). mouse_filter = STOP
+	# saja TIDAK cukup — STOP cuma menahan control di bawah, bukan
+	# _unhandled_input.
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed:
@@ -229,6 +251,7 @@ func _gui_input(event: InputEvent) -> void:
 			if _touches.size() < 2:
 				_pinch_active = false
 				_pinch_dist = 0.0
+		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
 		_touches[sd.index] = sd.position
@@ -248,6 +271,7 @@ func _gui_input(event: InputEvent) -> void:
 				_start_pinch()
 			else:
 				_pinch_frame(mid, d)
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		# Touch di HP diemulasi jadi mouse — abaikan saat ada jari aktif.
 		if not _touches.is_empty():
@@ -255,8 +279,10 @@ func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_zoom_at(mb.position, 1.15)
+			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_zoom_at(mb.position, 1.0 / 1.15)
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		if not _touches.is_empty():
 			return
@@ -265,12 +291,14 @@ func _gui_input(event: InputEvent) -> void:
 			_hide_hint()
 			map_offset += mm.relative
 			queue_redraw()
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMagnifyGesture:
 		# Fallback trackpad — diabaikan saat pinch sentuh aktif (zoom dobel).
 		if _pinch_active or _touches.size() >= 2:
 			return
 		var mg := event as InputEventMagnifyGesture
 		_zoom_at(mg.position, mg.factor)
+		get_viewport().set_input_as_handled()
 
 func _on_back_pressed() -> void:
 	if game_manager != null:

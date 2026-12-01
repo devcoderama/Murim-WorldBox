@@ -56,12 +56,17 @@ func spawn_pendekar(at: Vector3) -> void:
 
 func _process(_delta: float) -> void:
 	# Zoom out melewati batas = masuk Peta Jauh pixel (ala WorldBox).
+	# TIDAK ADA lagi auto-exit dari mode peta di sini (Hotfix v0.1.7):
+	# dulu `distance < 150` saat map_mode memanggil exit_map_mode() TANPA
+	# fokus (= tengah layar, tanda X). Jarak tidak bisa berubah selama di
+	# mode peta (input 3D diblokir), jadi cabang itu cuma bisa kepicu oleh
+	# pinch 3D di background — bug yang sama. Keluar peta HANYA lewat
+	# jalur eksplisit: pinch/wheel mentok di PixelMap (bawa fokus) atau
+	# tombol "Lihat 3D" (sengaja ke tengah).
 	if camera_orbit == null or hud == null or hud.pixel_map == null:
 		return
 	if not map_mode and camera_orbit.distance >= MAP_DISTANCE_THRESHOLD:
 		enter_map_mode()
-	elif map_mode and camera_orbit.distance < MAP_DISTANCE_THRESHOLD:
-		exit_map_mode()
 
 func enter_map_mode() -> void:
 	if map_mode:
@@ -72,13 +77,20 @@ func enter_map_mode() -> void:
 		if hud != null:
 			hud.set_spawn_mode(false)
 	if camera_orbit != null:
-		# Bekukan zoom halus & anchor selama di mode peta.
+		# Bekukan anchor & matikan input 3D selama di mode peta — PixelMap
+		# yang pegang semua gesture (lihat firewall di PixelMap._gui_input
+		# + CameraOrbit.input_blocked).
 		camera_orbit.target_distance = camera_orbit.distance
 		camera_orbit.zoom_anchor_valid = false
+		camera_orbit.input_blocked = true
 		camera_orbit.reset_touch_state()
 	if hud != null and hud.pixel_map != null:
 		hud.pixel_map.reset_touch_state()
-		hud.pixel_map.center_map()
+		# Peta dibuka di TITIK yang sedang dilihat kamera 3D (zoom fit),
+		# bukan peta utuh di tengah — zoom-out tidak boleh menghilangkan
+		# titik yang sedang dilihat (Hotfix v0.1.7).
+		var vp: Vector2 = hud.pixel_map.get_viewport_rect().size
+		hud.pixel_map.center_on_world(camera_orbit.target, vp.x / 128.0) # 128 = PixelMap.TILES
 		hud.pixel_map.visible = true
 	# Sembunyikan mesh 3D biar mode peta ringan di HP.
 	if world != null:
@@ -107,6 +119,7 @@ func exit_map_mode(focus_screen: Vector2 = Vector2.INF) -> void:
 		camera_orbit.distance = MAP_DISTANCE_THRESHOLD - 10.0
 		camera_orbit.target_distance = camera_orbit.distance
 		camera_orbit.zoom_anchor_valid = false
+		camera_orbit.input_blocked = false
 		camera_orbit.reset_touch_state()
 		camera_orbit._update_camera()
 	if hud != null and hud.pixel_map != null:

@@ -161,3 +161,26 @@
   peta di danau → keluar 3D 1,5 m dari tengah danau; pinch 3D drift 0,17 m.
 - Animasi pohon (model Game-WorldBox: batang diam, tajuk goyang): sway
   tajuk bambu 0.04 → 0.18 m, pinus 0.03 → 0.12 m, tajuk lebih bulat.
+
+## Hotfix v0.1.7 — Zoom ke titik cubit, beneran — 1 Des 2026 (laporan tes HP v0.1.6)
+- Laporan user: masih sama — cubit danau (lingkaran) malah buka tengah peta (X),
+  zoom in loncat. Akar masalah (beda dari v0.1.6 — rumus zoom peta sudah benar):
+  (1) DOUBLE-HANDLING input: PixelMap._gui_input tidak pernah
+  set_input_as_handled(), jadi event yang sama diteruskan ke
+  CameraOrbit._unhandled_input — pinch 3D di background menurunkan distance
+  < 150 sehingga GameManager._process memanggil exit_map_mode() TANPA fokus
+  (= tengah layar). Pinch 3D cuma butuh renggang ~7% buat nembus 150,
+  sementara peta butuh ~66% buat sampai zoom 14 — exit ke tengah selalu menang.
+  (2) enter_map_mode() selalu center_map() — titik yang dilihat hilang saat
+  zoom-out. (3) Zoom 3D: smoothing 0,25 dtk + koreksi anchor tiap frame =
+  feedback loop (ray-march 6 m terkuantisasi + clamp-Y kamera); ray grazing
+  yang miss jatuh ke fallback bidang/target = tengah.
+- Perbaikan: firewall input dua lapis (set_input_as_handled() di PixelMap +
+  CameraOrbit.input_blocked saat map_mode); auto-exit tanpa fokus dihapus —
+  keluar peta hanya lewat pinch/wheel mentok (bawa fokus) atau tombol "Lihat 3D";
+  enter_map_mode() buka peta di titik target kamera 3D (PixelMap.center_on_world);
+  zoom wheel/double-tap 3D ATOMIK ala Game-WorldBox zoomStep (tanpa lerp,
+  koreksi anchor sekali); ray-march langkah adaptif 1–6 m + tanpa fallback
+  buat anchor (miss = tahan target). Tes: gdparse 3 file lulus; port Python
+  rumus peta — center_on_world round-trip 600 kasus + anchor zoom/pinch
+  300+300 kasus lulus; skenario danau → keluar 3D di titik danau, bukan tengah.
