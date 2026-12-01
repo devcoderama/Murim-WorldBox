@@ -91,6 +91,10 @@ func exit_map_mode() -> void:
 	for npc in npcs:
 		(npc as Node3D).visible = true
 	if camera_orbit != null:
+		# Kamera 3D pindah ke titik yang lagi di tengah layar peta,
+		# bukan balik ke tengah dunia — biar zoom ke danau buka danau.
+		if hud != null and hud.pixel_map != null:
+			camera_orbit.target = hud.pixel_map.screen_center_world()
 		camera_orbit.distance = MAP_DISTANCE_THRESHOLD - 10.0
 		camera_orbit._update_camera()
 

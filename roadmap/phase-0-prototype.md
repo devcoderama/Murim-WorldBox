@@ -80,3 +80,21 @@
   world children=296 node, masuk/keluar mode peta + zoom jalan, tanpa script error.
 - Catatan: binari Godot di /tmp hilang pas VM ganti — diunduh ulang ke
   `~/workspace/_android-setup/Godot_v4.4-stable_linux.x86_64` (persisten).
+
+## Hotfix 4 — Zoom peta buka lokasi yang benar + props "hidup" — 1 Des 2026 (request user)
+- Laporan user: titik biru (danau) di Peta Jauh pas di-zoom malah buka dataran hijau,
+  pohon/rumput/batu kelihatan mati (gelap). Plus minta APK debug ditaruh di GitHub Release.
+- Bug utama: `exit_map_mode()` cuma reset jarak kamera, target tetap (0,0,0) — jadi
+  kamera 3D selalu balik ke tengah dunia, bukan ke lokasi yang dilihat di peta.
+  Fix: `PixelMap.screen_center_world()` — titik dunia di tengah layar peta —
+  dipakai sebagai `camera_orbit.target` pas keluar mode peta (juga buat tombol
+  "Lihat 3D"). Tes headless: target ikut geser peta (0,0,0 → -600,~,113).
+- Props "hidup": `ambient_light_energy` 0.6 → 1.0 (main.tscn); material daun/bambu/
+  pinus/semak/rumput dikasih emission tipis (0.35x warna) biar sisi gelap tetap
+  kebaca; batang bambu ditebalin; pinus & rumput lebih terang & lebih besar
+  (rumpun 0.7 m, tinggi 1.5 m).
+- Label hint Peta Jauh dipindah ke bawah-tengah (di atas tombol) biar tidak
+  numpuk sama label info Tahun/Penduduk/Energi.
+- APK debug mulai v0.1.4 ditaruh di GitHub Release (bukan cuma lampiran chat),
+  karena MCP GitHub tidak punya tool create/upload release — rilis dibuat lewat
+  browser di github.com (user sudah login di sana).

@@ -30,10 +30,12 @@ func _ready() -> void:
 	hint.text = "Peta Jauh — scroll / cubit buat zoom, seret buat geser"
 	hint.anchor_left = 0.5
 	hint.anchor_right = 0.5
+	hint.anchor_top = 1.0
+	hint.anchor_bottom = 1.0
 	hint.offset_left = -340
 	hint.offset_right = 340
-	hint.offset_top = 16
-	hint.offset_bottom = 48
+	hint.offset_top = -204
+	hint.offset_bottom = -172
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 20)
 	hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -67,6 +69,19 @@ func _generate_map() -> void:
 			var wz: float = -half + (float(ty) + 0.5) * TILE_METERS
 			img.set_pixel(tx, ty, world.color_for_height(world.get_height_at(wx, wz), wx, wz))
 	map_texture = ImageTexture.create_from_image(img)
+
+func screen_center_world() -> Vector3:
+	# Titik dunia yang lagi di tengah layar peta — ini yang dibuka di 3D
+	# pas keluar dari mode peta (biar zoom ke danau beneran buka danau).
+	var center: Vector2 = get_viewport_rect().size * 0.5
+	var tile: Vector2 = (center - map_offset) / map_zoom
+	var half: float = TILES * TILE_METERS * 0.5
+	var wx: float = clampf(tile.x * TILE_METERS - half, -600.0, 600.0)
+	var wz: float = clampf(tile.y * TILE_METERS - half, -600.0, 600.0)
+	var wy: float = 0.0
+	if world != null:
+		wy = world.get_height_at(wx, wz)
+	return Vector3(wx, wy, wz)
 
 func center_map() -> void:
 	# Peta muat lebar layar, di tengah; laut biru mengisi sisanya.

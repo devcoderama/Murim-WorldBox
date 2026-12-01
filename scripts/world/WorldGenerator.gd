@@ -95,24 +95,27 @@ func color_for_height(y: float, x: float = 0.0, z: float = 0.0) -> Color:
 			base = Color(base.r * shade, base.g * shade, base.b * shade)
 	return base
 
+func _lit_material(color: Color, glow: float = 0.35) -> StandardMaterial3D:
+	# Sedikit emission biar sisi yang membelakangi matahari tetap kebaca
+	# (di HP kelihatan "hidup", bukan hitam). Bukan glow, cuma angkat bayangan.
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = glow
+	return m
+
 func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	# Material bersama — 1 material per jenis, hemat draw call di HP.
-	var bamboo_mat := StandardMaterial3D.new()
-	bamboo_mat.albedo_color = Color(0.62, 0.72, 0.30)
-	var leaf_mat := StandardMaterial3D.new()
-	leaf_mat.albedo_color = Color(0.25, 0.55, 0.20)
-	var leaf_mat2 := StandardMaterial3D.new()
-	leaf_mat2.albedo_color = Color(0.30, 0.62, 0.26)
-	var pine_mat := StandardMaterial3D.new()
-	pine_mat.albedo_color = Color(0.16, 0.36, 0.20)
-	var trunk_brown := StandardMaterial3D.new()
-	trunk_brown.albedo_color = Color(0.42, 0.30, 0.20)
-	var bush_mat := StandardMaterial3D.new()
-	bush_mat.albedo_color = Color(0.22, 0.48, 0.22)
-	var bush_mat2 := StandardMaterial3D.new()
-	bush_mat2.albedo_color = Color(0.30, 0.55, 0.24)
+	var bamboo_mat := _lit_material(Color(0.62, 0.72, 0.30))
+	var leaf_mat := _lit_material(Color(0.25, 0.55, 0.20))
+	var leaf_mat2 := _lit_material(Color(0.30, 0.62, 0.26))
+	var pine_mat := _lit_material(Color(0.20, 0.50, 0.28))
+	var trunk_brown := _lit_material(Color(0.42, 0.30, 0.20), 0.25)
+	var bush_mat := _lit_material(Color(0.22, 0.48, 0.22))
+	var bush_mat2 := _lit_material(Color(0.30, 0.55, 0.24))
 	var rock_mats: Array[StandardMaterial3D] = []
 	for c in [Color(0.55, 0.52, 0.48), Color(0.45, 0.42, 0.40), Color(0.62, 0.58, 0.50)]:
 		var m := StandardMaterial3D.new()
@@ -139,8 +142,8 @@ func _scatter_props() -> void:
 		var stalk := MeshInstance3D.new()
 		stalk.name = "Bamboo%d" % k
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.22
-		cyl.bottom_radius = 0.30
+		cyl.top_radius = 0.32
+		cyl.bottom_radius = 0.42
 		cyl.height = h
 		stalk.mesh = cyl
 		stalk.material_override = bamboo_mat
@@ -252,8 +255,8 @@ func _scatter_grass(rng: RandomNumberGenerator) -> void:
 	# Rumput: 1 MultiMesh 700 rumpun (murah di HP), rumpun = kerucut kecil.
 	var tuft := CylinderMesh.new()
 	tuft.top_radius = 0.0
-	tuft.bottom_radius = 0.45
-	tuft.height = 1.1
+	tuft.bottom_radius = 0.7
+	tuft.height = 1.5
 	tuft.radial_segments = 5
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -271,14 +274,13 @@ func _scatter_grass(rng: RandomNumberGenerator) -> void:
 			continue
 		var s: float = rng.randf_range(0.7, 1.6)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s))
-		mm.set_instance_transform(placed, Transform3D(basis, Vector3(x, y + 0.5 * s, z)))
+		mm.set_instance_transform(placed, Transform3D(basis, Vector3(x, y + 0.75 * s, z)))
 		placed += 1
 	mm.instance_count = placed
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Grass"
 	mmi.multimesh = mm
-	var grass_mat := StandardMaterial3D.new()
-	grass_mat.albedo_color = Color(0.35, 0.60, 0.25)
+	var grass_mat := _lit_material(Color(0.40, 0.68, 0.30))
 	mmi.material_override = grass_mat
 	add_child(mmi)
 
