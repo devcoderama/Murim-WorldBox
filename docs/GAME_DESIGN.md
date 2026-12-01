@@ -5,7 +5,7 @@
 **Platform:** Android (target RAM 6 GB+, Android 9+)  
 **Engine:** Godot 4 — Mobile Renderer, GDScript  
 **Art:** 3D Low-Poly Stylized (bukan pixel)  
-**Status:** Desain v1.2 — 1 Des 2026 (peta Murim kanonik + Tubuh Bela Diri Bawaan, dari riset cerita Murim)  
+**Status:** Desain v1.3 — 1 Des 2026 (rapi: peta digabung, nama kanonik, angka & balance)  
 **Repo:** https://github.com/devcoderama/Murim-WorldBox
 
 > Satu kalimat: *WorldBox, tapi lu jadi Dewa Murim — spawn sekte, besarkan pendekar dari murid luar sampai Grandmaster, lalu lihat mereka perang, berkhianat, dan naik ke legenda.*
@@ -36,16 +36,20 @@ Bedanya dengan WorldBox klasik:
 
 ## 2. Dunia — Aturan Dunia
 
-### 2.1 Peta
-- Dunia 3D procedural, ukuran awal **128 x 128 tile** (bisa di-scale ke 256).
+### 2.1 Peta — Satu Peta Saja (lihat Bab 2.5)
+
+Peta game **hanya satu: peta Murim kanonik Jungwon di Bab 2.5** — bukan peta generik terpisah. Bab ini hanya menjelaskan cara peta itu dibangun di Godot.
+
+- Dunia 3D procedural berbasis provinsi, ukuran awal **128 x 128 tile** (bisa di-scale ke 256). Tiap tile punya provinsi + bioma + kepadatan Qi.
 - Terrain low-poly dengan heightmap: dataran, bukit, gunung tinggi (tempat kultivasi bagus), lembah, pantai.
-- Bioma:
-  - **Hutan Bambu** — Qi kayu tinggi, bagus untuk sekte pedang.
-  - **Pegunungan Salju** — Qi dingin, melatih ketahanan.
-  - **Gurun Api** — Qi api, sekte sesat suka di sini.
-  - **Sungai & Danau Spiritual** — sumber air + ikan spiritual.
-  - **Hutan Racun** — tanaman obat & racun, berbahaya.
-  - **Tanah Suci** — titik spawn Batu Spiritual langka.
+- Bioma = zona Qi, dipetakan ke provinsi kanonik (bukan bioma acak):
+  - **Hutan Bambu** — Qi kayu tinggi — Sichuan / Shaanxi, bagus untuk sekte pedang.
+  - **Pegunungan Salju** — Qi dingin — Qinghai / Kunlun / Changbai, melatih ketahanan.
+  - **Gurun Api** — Qi api — Gansu / Xinjiang, sekte sesat suka di sini.
+  - **Sungai & Danau Spiritual** — Hubei / Sichuan (Yangtze, Min, Han), sumber air + ikan spiritual.
+  - **Hutan Racun** — tanaman obat & racun — Yunnan / selatan, berbahaya.
+  - **Tanah Suci** — titik spawn Batu Spiritual langka — puncak Lima Gunung Suci & Kunlun.
+- Detail nama desa / kota / provinsi / gunung / sungai semuanya ada di Bab 2.5. Jangan tambah nama tempat baru tanpa cek Bab 2.5 dulu.
 
 ### 2.2 Aturan Dunia (World Rules)
 1. **Qi mengalir dari alam.** Tempat tinggi + dekat air + dekat Batu Spiritual = Qi lebih padat = kultivasi lebih cepat.
@@ -55,7 +59,7 @@ Bedanya dengan WorldBox klasik:
 5. **Dendam diwariskan.** Kalau sekte A membunuh pemimpin sekte B, dendam +100 dan perang bisa meletus 10-20 tahun kemudian.
 6. **Kekuatan menarik bencana.** Pendekar yang menembus realm tinggi memanggil Kesengsaraan Langit (petir). Kalau gagal, mati. Kalau berhasil, auranya berubah.
 7. **Tidak ada yang abadi tanpa keseimbangan.** Sekte terlalu besar akan pecah: perebutan kekuasaan, murid memberontak, atau diserang aliansi.
-8. **Dewa bisa campur tangan, tapi ada harga.** Setiap power pakai **Energi Dewa (Divine Energy)** yang regenerasi lambat. Spam power = dunia kacau, bukan seru.
+8. **Dewa bisa campur tangan, tapi ada harga.** Setiap power pakai **Energi Dewa (Divine Energy)** — maks 100, regen 1 per 5 detik di 1x, biaya tiap power di Bab 4.5. Spam power = dunia kacau, bukan seru.
 
 ### 2.3 Ras & Entitas — Manusia Saja sebagai Ras Utama
 
@@ -229,7 +233,7 @@ Urutan naik (setiap realm ada sub-level Awal / Menengah / Akhir / Puncak):
 - **HP, Qi, Stamina**
 - **Kekuatan, Kecepatan, Teknik, Pertahanan, Persepsi**
 - **Bakat (1–5 bintang):** menentukan kecepatan kultivasi. Bakat 5 = 1 dari 1.000 kelahiran.
-- **Afinitas:** Pedang / Tinju / Tombak / Racun / Medis / Tombak.
+- **Afinitas:** Pedang / Tinju / Tombak / Racun / Medis / Senjata Tersembunyi.
 - **Sifat:** Pemberani, Licik, Setia, Ambisius, Penyendiri, Baik Hati — memengaruhi keputusan AI.
 - **Hubungan:** guru-murid, saudara seperguruan, rival, pasangan, musuh.
 - **Inventaris:** senjata (kayu → besi → baja spiritual), pil obat, manual ilmu.
@@ -276,6 +280,52 @@ Perilaku darurat: kalau sekte diserang, semua murid di atas Realm 2 ikut bertaha
 4. **Tubuh langka = beacon.** Sekte merekrut, kultivator iblis memanen, rival membunuh sebelum dewasa. Saat tubuh langka terungkap, muncul event "reveal" di Story Log.
 5. **Tubuh memengaruhi Qi, bukan cuma stat:** Racun → Poison Qi (korosif, area denial), Yin → dingin/es/jiwa, Yang → panas/api/ledakan, Pedang → Sword Qi di tulang, Naga → energi naga ganas + meter kehilangan kendali (berserk).
 6. **Umur:** Yin / Nine Yin yang tak terkendali mati muda. Jangan pakai klaim forum 300–500 tahun untuk Yin Ekstrem — tidak terverifikasi di riset.
+
+
+### 4.5 Angka & Balance (Tuning Awal v1.3 — boleh diubah saat playtest, tapi jangan ubah diam-diam)
+
+**Batas dunia (target HP RAM 6 GB):**
+| Batas | Angka |
+|---|---|
+| NPC aktif disimulasi penuh | 300 |
+| Total penduduk (termasuk NPC latar) | 2.000 |
+| Sekte besar (kanonik) | 15 |
+| Sekte kecil / baru | 20 |
+| Hewan spiritual aktif | 50 |
+| Hantu / iblis aktif | 30 |
+
+**Energi Dewa (Divine Energy):** maks 100, regen 1 per 5 detik di kecepatan 1x (pause = tidak regen, 2x/5x = regen ikut cepat). Biaya power (lihat Bab 5):
+
+| Power | Biaya |
+|---|---|
+| Spawn Manusia | 5 |
+| Spawn Pendekar Berbakat | 20 |
+| Spawn Sekte | 30 |
+| Spawn Hewan Spiritual | 15 |
+| Spawn Hantu | 10 |
+| Spawn Iblis / Spirit | 25 |
+| Tanam Batu Spiritual | 15 |
+| Hujan | 5 |
+| Badai Petir | 10 |
+| Gempa | 20 |
+| Berkah Qi | 15 |
+| Kesengsaraan Langit | 20 |
+| Racun / Wabah | 15 |
+| Bisikan Dewa | 10 |
+| Provokasi perang | 10 |
+| Aliansi Paksa / Gencatan Senjata | 20 |
+| Assassin | 25 |
+| Invasi Kultus Iblis | 40 |
+| Hujan Meteor | 50 |
+| Dunia Baru | 100 |
+
+**Qi yang dibutuhkan untuk naik realm (kumulatif, tuning awal):**
+Realm 1 Pemurnian Tubuh 0 — Realm 2 Pengumpulan Qi 100 — Realm 3 Houtian 500 — Realm 4 Xiantian 2.000 — Realm 5 Master 8.000 — Realm 6 Grandmaster 20.000 — Realm 7 Transenden 50.000 — Realm 8 Dewa Bela Diri 150.000. Naik dari Realm 4 ke atas wajib lolos Kesengsaraan Langit.
+
+**Rate spawn Tubuh Bela Diri Bawaan (per kelahiran, tuning awal):**
+Tubuh Racun 1/5.000 — Yin Ekstrem / Yang Ekstrem 1/20.000 — Tubuh Yin-Yang 1/50.000 — Nine Yin Severed Meridians 1/50.000 — Heavenly Martial Body 1/100.000 — Tubuh Suci 1/50.000 — Supreme Bone 1/100.000 — Tubuh Naga Ilahi 1/50.000 — Tubuh Chaos 1/200.000. Tubuh Es / Api / Pedang / Yin Murni / Roh Darah: 1/10.000–1/20.000. Vajra & Ten Thousand Poison versi latihan **bukan** roll lahir.
+
+**Bakat:** Bintang 1 = 40%, 2 = 30%, 3 = 20%, 4 = 9%, 5 = 1% (1 dari 1.000 kelahiran, sesuai Bab 4.2).
 
 ## 5. Gameplay — Kekuatan Dewa (God Powers)
 
@@ -363,7 +413,7 @@ Toolbar bawah, dikelompokkan. Semua pakai Energi Dewa.
 - **Tap NPC:** kartu kecil muncul — nama, sekte, realm, stat, hubungan, tombol Follow / Berkah / Bunuh.
 - **Tap Sekte:** panel sekte — pemimpin, jumlah murid, wilayah, hubungan, tombol provokasi perang.
 - **Kontrol kecepatan:** Pause / 1x / 2x / 5x di kanan atas.
-- **Mode Cerita (Story Log):** feed event penting — "Master Baek dari Awan Putih menembus Grandmaster!", "Sekte Racun membunuh Jangmun Wudang!" — bisa di-tap untuk lompat ke lokasi.
+- **Mode Cerita (Story Log):** feed event penting — "Master Gunung Hua menembus Grandmaster!", "Klan Tang membunuh Jangmun Wudang!" — bisa di-tap untuk lompat ke lokasi.
 - **Tutorial:** 5 menit pertama dipandu — spawn manusia pertama, buat sekte pertama, kasih berkah pertama.
 
 Bahasa UI: Indonesia + Inggris (bisa ganti di setting).
@@ -462,4 +512,4 @@ Murim-WorldBox/
 
 ---
 
-*Dokumen ini hidup — update tiap kali ada keputusan desain baru. Keputusan terakhir: Godot 4, 3D low-poly, Android RAM 6 GB+, tema Murim.*
+*Dokumen ini hidup — update tiap kali ada keputusan desain baru. Keputusan terakhir (v1.3): Godot 4, 3D low-poly, Android RAM 6 GB+, tema Murim, peta kanonik Jungwon, ras manusia saja, angka & balance di Bab 4.5.*
