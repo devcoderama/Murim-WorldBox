@@ -38,6 +38,36 @@ Bahasa UI: Indonesia + Inggris (bisa ganti di setting).
   Input yang mengenai UI tidak sampai ke kamera (mouse_filter Control);
   double-tap dimatikan saat mode Spawn aktif (tap = spawn).
   Keluar dari Peta Jauh juga zoom-to-cursor: fokus = titik yang dicubit di peta.
+
+## Perbaikan zoom v0.1.6 (1 Des 2026) — model dari Game-WorldBox
+- Akar masalah v0.1.5 (laporan tes HP): pinch di Peta Jauh mendarat di
+  tengah peta, bukan di danau yang dicubit, dan zoom-in "loncat".
+  Penyebabnya dua: (1) touch di HP diemulasi jadi event mouse — gerakan
+  jari pertama ikut menggeser peta (`map_offset += mm.relative`) SELAMA
+  pinch, jadi danau geser dari bawah jari sebelum zoom mentok; (2) pinch
+  3D memakai anchor dari AWAL gesture + smoothing yang ketinggalan jari,
+  sementara koreksi pan dan koreksi anchor saling meniadakan.
+- Model baru, diambil dari `Game-WorldBox` (js/ui/ui.js — kamera =
+  tengah + zoom, `zoomStep` & `pinchInfo`): simpan SATU referensi saat
+  gesture mulai (titik dunia/tile di bawah midpoint + jarak jari + zoom),
+  lalu tiap frame hitung ulang dari referensi itu — tanpa akumulasi.
+  Peta: `offset = midpoint_sekarang - tile_awal * zoom_baru`. 3D:
+  `distance = jarak_awal * (jarak_jari_awal / jarak_jari_sekarang)`,
+  lalu anchor dunia di bawah midpoint dijaga tetap di bawah midpoint
+  yang sekarang. Pinch tanpa smoothing (smoothing hanya wheel/double-tap).
+- Touch ditangani langsung (ScreenTouch/ScreenDrag), emulasi mouse
+  diabaikan saat ada jari aktif; MagnifyGesture hanya fallback trackpad.
+  Jari yang sudah menekan SEBELUM pindah mode (lanjut cubit dari peta
+  ke 3D atau sebaliknya) tidak memutar/menggeser — state sentuh di-reset
+  di `enter_map_mode()` / `exit_map_mode()` (`reset_touch_state()`).
+- Tes headless: pinch peta di atas danau — tile di bawah midpoint tetap
+  (68.8, 22.0) = danau 1, keluar ke 3D di (49.5, -420) — 1,5 m dari
+  tengah danau (radius 42 m). Pinch 3D 140 → 19 m dengan midpoint
+  bergeser, drift anchor 0,17 m. Wheel zoom drift 0,02 m.
+- Animasi pohon (model Game-WorldBox `drawTreeDynamic`: batang diam,
+  tajuk goyang 4 frame, fase per pohon dari posisi): sway tajuk bambu
+  0.04 → 0.18 m, pinus 0.03 → 0.12 m (0.04 m tidak kelihatan dari jarak
+  orbit), tajuk bambu lebih bulat (skala y 1.3 → 1.6, bukan cakram datar).
 - Hint kontrol Peta Jauh (Tugas C): posisi bawah-tengah di atas tombol, hilang
   otomatis setelah 5 detik atau setelah gesture pertama (fade 0.5 detik),
   muncul lagi tiap masuk mode peta. Label info Tahun/Penduduk/Energi

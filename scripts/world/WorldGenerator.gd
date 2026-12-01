@@ -357,11 +357,13 @@ func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	# Material bersama — hemat draw call. Variasi warna +-15% via 2 varian.
+	# Sway tajuk ala Game-WorldBox (batang diam, tajuk goyang): amplitudo
+	# 0.04 m di v0.1.5 tidak kelihatan dari jarak orbit — naik ke 0.18 m.
 	var bamboo_mat := _plain_material(Color(0.62, 0.72, 0.30))
-	var leaf_mat := _wind_material(Color(0.25, 0.55, 0.20), 0.04, 2.2, -1.1)
-	var leaf_mat2 := _wind_material(Color(0.32, 0.62, 0.26), 0.04, 2.2, -1.1)
-	var pine_mat := _wind_material(Color(0.18, 0.45, 0.24), 0.03, 3.2, -1.6)
-	var pine_mat2 := _wind_material(Color(0.22, 0.52, 0.28), 0.03, 3.2, -1.6)
+	var leaf_mat := _wind_material(Color(0.25, 0.55, 0.20), 0.18, 2.2, -1.1)
+	var leaf_mat2 := _wind_material(Color(0.32, 0.62, 0.26), 0.18, 2.2, -1.1)
+	var pine_mat := _wind_material(Color(0.18, 0.45, 0.24), 0.12, 3.2, -1.6)
+	var pine_mat2 := _wind_material(Color(0.22, 0.52, 0.28), 0.12, 3.2, -1.6)
 	var trunk_brown := _plain_material(Color(0.42, 0.30, 0.20))
 	var bush_mat := _plain_material(Color(0.24, 0.50, 0.24))
 	var bush_mat2 := _plain_material(Color(0.32, 0.56, 0.26))
@@ -407,7 +409,7 @@ func _scatter_props() -> void:
 		canopy.mesh = blob
 		canopy.material_override = leaf_mat if k % 2 == 0 else leaf_mat2
 		var cs: float = rng.randf_range(0.9, 1.15)
-		canopy.scale = Vector3(3.0 * cs, 1.3 * cs, 3.0 * cs)
+		canopy.scale = Vector3(3.0 * cs, 1.6 * cs, 3.0 * cs)
 		canopy.position = Vector3(x, y + h + 0.8, z)
 		_near_fade(canopy)
 		add_child(canopy)

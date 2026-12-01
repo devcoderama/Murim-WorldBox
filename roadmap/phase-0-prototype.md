@@ -146,3 +146,18 @@
   pertama (fade 0.5 detik), muncul lagi tiap masuk mode peta.
 - Label info Tahun/Penduduk/Energi menghormati safe area / notch.
 - Label FPS di kanan atas (alat ukur, ditambah di Tugas A).
+
+## Hotfix v0.1.6 — Zoom beneran ke titik cubit — 1 Des 2026 (laporan tes HP v0.1.5)
+- Laporan user: pinch di atas danau (lingkaran hijau di screenshot) malah
+  buka tengah peta (tanda X), zoom in/out loncat. Akar masalah: (1) touch HP
+  diemulasi jadi mouse — jari pertama menggeser peta SELAMA pinch, danau
+  geser dari bawah jari; (2) pinch 3D pakai anchor awal gesture + smoothing
+  yang ketinggalan jari, koreksi pan vs anchor saling meniadakan.
+- Perbaikan (model dari repo Game-WorldBox, js/ui/ui.js — kamera tengah +
+  zoom, pinchInfo): referensi tunggal saat gesture mulai, tiap frame
+  dihitung ulang tanpa akumulasi; touch langsung (ScreenTouch/ScreenDrag),
+  emulasi mouse diabaikan saat jari aktif; reset state sentuh saat pindah
+  mode peta <-> 3D; jari asing tidak memutar kamera. Tes headless: pinch
+  peta di danau → keluar 3D 1,5 m dari tengah danau; pinch 3D drift 0,17 m.
+- Animasi pohon (model Game-WorldBox: batang diam, tajuk goyang): sway
+  tajuk bambu 0.04 → 0.18 m, pinus 0.03 → 0.12 m, tajuk lebih bulat.

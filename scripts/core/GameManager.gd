@@ -75,7 +75,9 @@ func enter_map_mode() -> void:
 		# Bekukan zoom halus & anchor selama di mode peta.
 		camera_orbit.target_distance = camera_orbit.distance
 		camera_orbit.zoom_anchor_valid = false
+		camera_orbit.reset_touch_state()
 	if hud != null and hud.pixel_map != null:
+		hud.pixel_map.reset_touch_state()
 		hud.pixel_map.center_map()
 		hud.pixel_map.visible = true
 	# Sembunyikan mesh 3D biar mode peta ringan di HP.
@@ -105,7 +107,10 @@ func exit_map_mode(focus_screen: Vector2 = Vector2.INF) -> void:
 		camera_orbit.distance = MAP_DISTANCE_THRESHOLD - 10.0
 		camera_orbit.target_distance = camera_orbit.distance
 		camera_orbit.zoom_anchor_valid = false
+		camera_orbit.reset_touch_state()
 		camera_orbit._update_camera()
+	if hud != null and hud.pixel_map != null:
+		hud.pixel_map.reset_touch_state()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Tap di terrain saat mode Spawn aktif = spawn manusia di titik itu.

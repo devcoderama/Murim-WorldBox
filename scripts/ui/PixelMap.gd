@@ -23,6 +23,12 @@ var hint_label: Label
 var _redraw_timer: float = 0.0
 var _hint_time: float = 0.0
 var _hint_hidden: bool = false
+var _touches: Dictionary = {}
+var _touch_started: Dictionary = {} # jari yang tekan-nya terlihat di peta
+var _pinch_active: bool = false
+var _pinch_tile: Vector2 = Vector2.ZERO # tile di bawah midpoint saat pinch mulai
+var _pinch_dist: float = 0.0 # jarak antar jari saat pinch mulai
+var _pinch_zoom: float = 9.0 # zoom peta saat pinch mulai
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
@@ -167,22 +173,102 @@ func _zoom_at(cursor: Vector2, factor: float) -> void:
 	map_offset = cursor - before * map_zoom
 	queue_redraw()
 
+func reset_touch_state() -> void:
+	# Dipanggil saat pindah mode peta <-> 3D: jari yang masih menekan adalah
+	# milik gesture lama — jangan pakai referensi pinch yang sudah basi.
+	_touches.clear()
+	_touch_started.clear()
+	_pinch_active = false
+	_pinch_dist = 0.0
+
+func _start_pinch() -> void:
+	# Referensi pinch (ala Game-WorldBox pinchInfo): tile di bawah midpoint
+	# + jarak jari + zoom, semua saat gesture MULAI.
+	if _touches.size() < 2:
+		return
+	var pts: Array = _touches.values()
+	var mid: Vector2 = ((pts[0] as Vector2) + (pts[1] as Vector2)) * 0.5
+	_pinch_tile = (mid - map_offset) / map_zoom
+	_pinch_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+	_pinch_zoom = map_zoom
+	_pinch_active = true
+	_hide_hint()
+
+func _pinch_frame(mid: Vector2, d: float) -> void:
+	# Tiap frame dihitung ulang dari referensi awal: tile yang tadinya di
+	# bawah midpoint harus tetap di bawah midpoint yang sekarang
+	# (midpoint bergeser = pan, jari merenggang = zoom in). Tanpa akumulasi.
+	if d <= 0.0 or _pinch_dist <= 0.0:
+		return
+	var new_zoom: float = _pinch_zoom * (d / _pinch_dist)
+	# Zoom mentok ke dalam = balik ke 3D, fokus ke midpoint yang sekarang
+	# (tile di bawah jari — danau tetap danau, bukan tengah peta).
+	if new_zoom >= MAX_ZOOM and d > _pinch_dist:
+		if game_manager != null:
+			game_manager.exit_map_mode(mid)
+		_pinch_active = false
+		return
+	map_zoom = clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
+	map_offset = mid - _pinch_tile * map_zoom
+	queue_redraw()
+
 func _gui_input(event: InputEvent) -> void:
-	# Touch di HP juga masuk sebagai event mouse (emulasi), jadi cukup
-	# tangani jalur mouse + MagnifyGesture buat cubit.
-	if event is InputEventMouseButton:
+	# Touch ditangani langsung (ScreenTouch/ScreenDrag), BUKAN lewat emulasi
+	# mouse + MagnifyGesture: emulasi mouse ikut menggeser peta saat pinch
+	# (bug v0.1.5 — danau geser dari bawah jari, zoom malah buka tengah peta).
+	if event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			_touches[st.index] = st.position
+			_touch_started[st.index] = true
+			if _touches.size() == 2:
+				_start_pinch()
+		else:
+			_touches.erase(st.index)
+			_touch_started.erase(st.index)
+			if _touches.size() < 2:
+				_pinch_active = false
+				_pinch_dist = 0.0
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		_touches[sd.index] = sd.position
+		if _touches.size() == 1:
+			# Jari yang sudah menekan SEBELUM masuk peta (lanjut cubit dari
+			# 3D) tidak menggeser peta — drag-nya milik gesture lama.
+			if not _touch_started.has(sd.index):
+				return
+			_hide_hint()
+			map_offset += sd.relative
+			queue_redraw()
+		elif _touches.size() == 2:
+			var pts: Array = _touches.values()
+			var mid: Vector2 = ((pts[0] as Vector2) + (pts[1] as Vector2)) * 0.5
+			var d: float = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+			if not _pinch_active:
+				_start_pinch()
+			else:
+				_pinch_frame(mid, d)
+	elif event is InputEventMouseButton:
+		# Touch di HP diemulasi jadi mouse — abaikan saat ada jari aktif.
+		if not _touches.is_empty():
+			return
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_zoom_at(mb.position, 1.15)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_zoom_at(mb.position, 1.0 / 1.15)
 	elif event is InputEventMouseMotion:
+		if not _touches.is_empty():
+			return
 		var mm := event as InputEventMouseMotion
 		if (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			_hide_hint()
 			map_offset += mm.relative
 			queue_redraw()
 	elif event is InputEventMagnifyGesture:
+		# Fallback trackpad — diabaikan saat pinch sentuh aktif (zoom dobel).
+		if _pinch_active or _touches.size() >= 2:
+			return
 		var mg := event as InputEventMagnifyGesture
 		_zoom_at(mg.position, mg.factor)
 
