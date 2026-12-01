@@ -262,7 +262,7 @@ func _gui_input(event: InputEvent) -> void:
 			_touch_started.erase(st.index)
 			if _touches.size() < 2:
 				_pinch_active = false
-				_pinch_dist = 0.0
+				_pinch_prev_dist = 0.0
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
