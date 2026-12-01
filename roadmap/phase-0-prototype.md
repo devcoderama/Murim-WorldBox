@@ -61,3 +61,22 @@
 - GameManager: daftar `npcs`, `_process` pantau jarak kamera, `enter/exit_map_mode()`.
 - Tes headless otomatis (`/tmp/test_pixelmap.gd`): 20 NPC, tekstur peta 128x128,
   masuk/keluar mode peta + zoom jalan tanpa script error.
+
+## Hotfix 3 — Props & tanah lebih realistis saat zoom — 1 Des 2026 (request user)
+- Request user: "tinggal bentuk pohon rumput batu akar air tanah dan lainya agar lebih
+  realistis ketika di zoom" (tetap low-poly stylized, sesuai docs/10-graphics-animation.md).
+- `scripts/world/WorldGenerator.gd` ditulis ulang bagian `_scatter_props()`:
+  - Bambu: batang ramping + tajuk daun bola lonjong (bukan kerucut), 60 pohon,
+    15 rumpun dekat tengah + 3 akar terekspos per pohon rumpun.
+  - Pinus baru: batang coklat + 2 tajuk kerucut bertingkat, 30 pohon.
+  - Semak: bola gepeng hijau gelap, 40 buah. Batu: faceted (7 segmen), skala &
+    putaran acak, 3 warna abu/coklat, 25 buah.
+  - Rumput: 1 MultiMesh 700 rumpun (murah di HP), bukan node per rumpun.
+  - Air: 2 danau — cakram biru transparan di 2 cekungan terendah yang berjauhan.
+  - Tanah: `color_noise` kedua → bercak tanah coklat + variasi terang-gelap rumput,
+    jadi terrain tidak rata kayak karpet. `color_for_height(y, x, z)`.
+- PixelMap ikut update: danau kegambar sebagai lingkaran biru di peta jauh.
+- Tes headless: 20 NPC, peta 128x128, water_discs=2, bamboo=52, rocks=25,
+  world children=296 node, masuk/keluar mode peta + zoom jalan, tanpa script error.
+- Catatan: binari Godot di /tmp hilang pas VM ganti — diunduh ulang ke
+  `~/workspace/_android-setup/Godot_v4.4-stable_linux.x86_64` (persisten).

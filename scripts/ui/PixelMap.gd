@@ -65,7 +65,7 @@ func _generate_map() -> void:
 		for tx in range(TILES):
 			var wx: float = -half + (float(tx) + 0.5) * TILE_METERS
 			var wz: float = -half + (float(ty) + 0.5) * TILE_METERS
-			img.set_pixel(tx, ty, world.color_for_height(world.get_height_at(wx, wz)))
+			img.set_pixel(tx, ty, world.color_for_height(world.get_height_at(wx, wz), wx, wz))
 	map_texture = ImageTexture.create_from_image(img)
 
 func center_map() -> void:
@@ -92,6 +92,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, vp), OCEAN_COLOR)
 	draw_texture_rect(map_texture, Rect2(map_offset, Vector2(TILES, TILES) * map_zoom), false)
 	if world != null:
+		for w in world.water_discs:
+			var c: Vector2 = _world_to_map(Vector3(w.x, 0.0, w.y))
+			draw_circle(c, w.z / TILE_METERS * map_zoom, Color(0.20, 0.50, 0.80))
 		for r in world.rock_positions:
 			_draw_tile_dot(r, Color(0.45, 0.45, 0.45), 0.45)
 		for b in world.bamboo_positions:
