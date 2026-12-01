@@ -10,7 +10,7 @@ class_name PixelMap
 const TILES: int = 128
 const TILE_METERS: float = 10.0
 const MIN_ZOOM: float = 3.0
-const MAX_ZOOM: float = 14.0
+const MAX_ZOOM: float = 10.0
 const OCEAN_COLOR := Color(0.16, 0.32, 0.62)
 
 var game_manager: GameManager
@@ -26,9 +26,7 @@ var _hint_hidden: bool = false
 var _touches: Dictionary = {}
 var _touch_started: Dictionary = {} # jari yang tekan-nya terlihat di peta
 var _pinch_active: bool = false
-var _pinch_tile: Vector2 = Vector2.ZERO # tile di bawah midpoint saat pinch mulai
-var _pinch_dist: float = 0.0 # jarak antar jari saat pinch mulai
-var _pinch_zoom: float = 9.0 # zoom peta saat pinch mulai
+var _pinch_prev_dist: float = 0.0 # jarak antar jari di frame sebelumnya (zoom inkremental)
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
@@ -36,7 +34,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	visible = false
 	hint_label = Label.new()
-	hint_label.text = "Peta Jauh — scroll / cubit buat zoom, seret buat geser"
+	hint_label.text = "Peta Jauh — cubit buat zoom, ketuk 2x buat masuk 3D, seret buat geser"
 	hint_label.anchor_left = 0.5
 	hint_label.anchor_right = 0.5
 	hint_label.anchor_top = 1.0
@@ -179,7 +177,7 @@ func _zoom_at(cursor: Vector2, factor: float) -> void:
 	_hide_hint()
 	# Zoom mentok ke dalam = balik ke tampilan 3D, fokus ke titik kursor
 	# (zoom-to-cursor, Tugas B) — bukan ke tengah layar.
-	if factor > 1.0 and map_zoom >= MAX_ZOOM:
+	if factor > 1.0 and map_zoom * factor >= MAX_ZOOM:
 		if game_manager != null:
 			game_manager.exit_map_mode(cursor)
 		return
@@ -194,37 +192,44 @@ func reset_touch_state() -> void:
 	_touches.clear()
 	_touch_started.clear()
 	_pinch_active = false
-	_pinch_dist = 0.0
+	_pinch_prev_dist = 0.0
 
 func _start_pinch() -> void:
-	# Referensi pinch (ala Game-WorldBox pinchInfo): tile di bawah midpoint
-	# + jarak jari + zoom, semua saat gesture MULAI.
+	# Awal gesture: simpan jarak jari sebagai referensi frame pertama.
+	# Zoom dihitung INKREMENTAL per frame (bukan rasio dari referensi
+	# awal): tiap frame zoom dikali renggang frame itu dibagi renggang
+	# frame lalu — jadi cubit yang mulai dari jari lebar pun tetap nambah
+	# zoom, dan cubit ulang selalu lanjut dari zoom sekarang. Sebelumnya
+	# (referensi awal): keluar ke 3D butuh renggang 2,5x dalam SATU
+	# gesture dari zoom buka 5,6 ke MAX 14 — di HP hampir mustahil kalau
+	# jari mulai lebar (laporan Rams v0.1.8: "gabisa di zoom mentok").
 	if _touches.size() < 2:
 		return
 	var pts: Array = _touches.values()
-	var mid: Vector2 = ((pts[0] as Vector2) + (pts[1] as Vector2)) * 0.5
-	_pinch_tile = (mid - map_offset) / map_zoom
-	_pinch_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-	_pinch_zoom = map_zoom
+	_pinch_prev_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
 	_pinch_active = true
 	_hide_hint()
 
 func _pinch_frame(mid: Vector2, d: float) -> void:
-	# Tiap frame dihitung ulang dari referensi awal: tile yang tadinya di
-	# bawah midpoint harus tetap di bawah midpoint yang sekarang
-	# (midpoint bergeser = pan, jari merenggang = zoom in). Tanpa akumulasi.
-	if d <= 0.0 or _pinch_dist <= 0.0:
+	# Zoom inkremental: faktor = renggang sekarang / renggang frame lalu.
+	# Titik di bawah midpoint dipertahankan (mid geser = pan, jari
+	# merenggang = zoom in) — sama seperti _zoom_at, tapi per frame.
+	if d <= 0.0 or _pinch_prev_dist <= 0.0:
+		_pinch_prev_dist = d
 		return
-	var new_zoom: float = _pinch_zoom * (d / _pinch_dist)
+	var factor: float = d / _pinch_prev_dist
+	_pinch_prev_dist = d
 	# Zoom mentok ke dalam = balik ke 3D, fokus ke midpoint yang sekarang
 	# (tile di bawah jari — danau tetap danau, bukan tengah peta).
-	if new_zoom >= MAX_ZOOM and d > _pinch_dist:
+	# Exit langsung di frame yang sama saat target melewati MAX.
+	if factor > 1.0 and map_zoom * factor >= MAX_ZOOM:
 		if game_manager != null:
 			game_manager.exit_map_mode(mid)
 		_pinch_active = false
 		return
-	map_zoom = clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
-	map_offset = mid - _pinch_tile * map_zoom
+	var before: Vector2 = (mid - map_offset) / map_zoom
+	map_zoom = clampf(map_zoom * factor, MIN_ZOOM, MAX_ZOOM)
+	map_offset = mid - before * map_zoom
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -241,6 +246,13 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed:
+			# Ketuk 2x di satu titik = langsung masuk 3D di titik itu
+			# (jalan pintas kalau cubit terasa berat di HP).
+			if st.double_tap:
+				if game_manager != null:
+					game_manager.exit_map_mode(st.position)
+				get_viewport().set_input_as_handled()
+				return
 			_touches[st.index] = st.position
 			_touch_started[st.index] = true
 			if _touches.size() == 2:

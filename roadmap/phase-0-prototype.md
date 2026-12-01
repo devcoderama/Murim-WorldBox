@@ -202,3 +202,26 @@
 - Tes: gdparse lulus; tes geometri Python — tajuk kontinu (gumpalan saling
   tumpang tindih), ujung dahan masuk ke dalam gumpalan, pangkal dahan di dalam
   batang; skema 3D terlampir di chat. Bukti visual = tes HP user.
+
+## Hotfix v0.1.9 — Cubit Peta Jauh bisa mentok — 2 Des 2026 (laporan tes HP v0.1.8)
+- Laporan user (tes HP v0.1.8): "malah gabisa di zoom mentok disitu" — cubit
+  di Peta Jauh tidak pernah sampai keluar ke 3D.
+- Akar: peta dibuka di zoom fit-width (~5,6 di HP portrait), keluar ke 3D baru
+  saat map_zoom >= MAX_ZOOM 14 — butuh renggang jari 2,5x DALAM SATU gesture
+  (referensi pinch diambil sekali saat gesture mulai). Di v0.1.6 exit itu
+  gampang karena pinch 3D di background yang mencuri gesture (cuma butuh ~7%
+  renggang); v0.1.7 menutup jalur itu (firewall set_input_as_handled), jadi
+  exit sekarang HANYA lewat zoom peta 14 yang secara fisik hampir mustahil
+  kalau jari mulai lebar.
+- Perbaikan (PixelMap.gd saja): (a) MAX_ZOOM 14 -> 10 — satu cubit normal
+  (renggang ~1,8x dari 5,6) sudah keluar ke 3D; (b) zoom pinch INKREMENTAL per
+  frame (faktor = renggang sekarang / renggang frame lalu, anchor = tile di
+  bawah midpoint dipertahankan) — tiap gerakan jari nambah zoom, cubit ulang
+  selalu lanjut dari zoom sekarang; (c) exit langsung di frame yang sama saat
+  target zoom melewati MAX (wheel juga: map_zoom * factor >= MAX); (d) ketuk
+  2x di peta = jalan pintas masuk 3D di titik ketuk.
+- Tes: gdparse lulus; simulasi Python lintasan jari — cubit normal 180->360px
+  keluar di gesture 1 (lama: mentok di zoom 11,2 tanpa exit), 3x cubit lemah
+  300->400px keluar di gesture 3 (lama: mentok 13,27 tanpa exit), cubit keluar
+  nurunin zoom ke MIN tanpa exit, anchor tile tetap di bawah midpoint.
+  Bukti akhir = tes HP user.
