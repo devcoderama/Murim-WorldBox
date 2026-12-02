@@ -1,60 +1,35 @@
-# Murim-WorldBox
+# Murim-WorldBox — Godot 2D
 
-**WorldBox, tapi versi Murim 3D.**
+Game simulasi dunia Murim (pixel 2D) — Godot 4.4. Port dari prototipe web
+(`murim-pixel`, referensi) ke Godot 2D biar bisa jadi APK.
 
-Jadi Dewa Murim di Android — spawn sekte, besarkan pendekar dari murid luar sampai Grandmaster, picu perang antar sekte, dan lihat legenda lahir dari sistem, bukan dari skrip.
+Dulu proyek ini 3D. Kode 3D dihapus dari repo (commit `70cf5c0`,
+"Hapus proyek 3D — fokus ke Godot 2D") — masih ada di git history dan
+rilis v0.1.6 / v0.1.8 / draft v0.1.9.
 
-- **Genre:** God Simulator / Sandbox 3D
-- **Tema:** Murim — dunia persilatan Korea (sekte, Qi, kultivasi, ilmu bela diri)
-- **Platform:** Android (target RAM 6 GB+)
-- **Engine:** Godot 4 — Mobile Renderer
-- **Grafis:** 3D Low-Poly Stylized (bukan pixel)
+## Fase 1 (v0.2.0-fase0, vc3) — sudah jalan
 
-## Desain Game
+- Peta Jungwon 144×96: bioma, 2 sungai (Huang He, Yangtze), 2 danau,
+  13 puncak suci di darat, 15 provinsi + 14 kota bernama (dari GDD
+  `docs/03-map-murim.md`), label provinsi/kota/puncak sesuai zoom.
+- Kamera: SATU zoom kontinu 1–7x (pola referensi-sekali, tanpa mode/ambang).
+- Manusia, domba, serigala; desa → perguruan → kota → Markas Aliansi.
+- Kultivasi 8 realm (Qi/bakat/terobosan), panel Inspeksi.
+- 5 power: Manusia, Pendekar Berbakat, Hujan, Kesengsaraan Langit, Berkah Qi.
+- Save/load JSON (`user://`), tombol Lahirkan Peradaban (tanpa auto-seed).
+- APK debug: package `com.devcoderama.murimworldbox`, signer debug VM
+  (SHA-1 `1eed228a…`, sama dengan build 3D — install menimpa 3D langsung).
 
-Baca dulu sebelum coding:
+APK ada di [GitHub Releases](../../releases) (draft `v0.2.0-fase0`).
 
-👉 **[docs/GAME_DESIGN.md](docs/GAME_DESIGN.md)**
+## Jalanin
 
-Isinya: aturan dunia, sistem kultivasi (8 realm), 8 sekte, Kekuatan Dewa, perang sekte, turnamen Murim, roadmap MVP, dan target performa.
+Buka proyek di Godot 4.4 (`gl_compatibility`, portrait 720×1280), jalankan
+`scenes/main.tscn`. Export Android pakai preset `Android` di
+`export_presets.cfg` (butuh export template Android 4.4 + JDK 17 di PATH).
 
-## Quick Start (Godot 4)
+## Dokumen
 
-1. Install **Godot 4.4** (stable)
-2. Clone repo ini
-3. Buka `project.godot` di Godot
-4. Jalankan scene `scenes/main.tscn`
-
-> **Fase 0 selesai (1 Des 2026, diverifikasi headless Godot 4.4):** terrain 3D + kamera orbit + 20 NPC jalan & kultivasi + power Spawn Manusia + HUD + kontrol waktu Pause/1x/2x/5x.
->
-> Cara test: buka `project.godot` di Godot 4.4, jalankan `scenes/main.tscn`. Atau headless: `godot --headless --path . res://scenes/main.tscn --quit-after 5`.
-
-## Roadmap
-
-- **Fase 0 — Prototype:** terrain, kamera, spawn NPC
-- **Fase 1 — Core Loop:** world gen, lifecycle NPC, realm 1–3
-- **Fase 2 — Sekte:** sekte, diplomasi, turnamen
-- **Fase 3 — Perang & Cerita:** perang besar, story log, hewan spiritual
-- **Fase 4 — Polish & Rilis:** optimasi RAM 6 GB, Play Store
-
-## Struktur Project
-
-```
-Murim-WorldBox/
-  project.godot
-  docs/GAME_DESIGN.md
-  scenes/
-    main.tscn
-    npc/pendekar.tscn
-    world/terrain.tscn
-    ui/hud.tscn
-  scripts/
-    core/ world/ npc/ sect/ powers/ ui/
-  assets/
-    models/ textures/ audio/
-```
-
-## Lisensi
-
-Proyek indie — semua aset original / low-poly buatan sendiri.
-Sekte dan nama di game ini fiktif, terinspirasi genre Murim secara umum.
+- `docs/` — GDD (visi, aturan dunia, peta, sekte, kultivasi, power, sistem).
+- `PORT_SPEC.md` — spesifikasi port web → Godot 2D.
+- `roadmap/` — rencana fase 0–4.

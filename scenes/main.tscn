@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+; Murim-WorldBox 2D — scene utama (PORT_SPEC §1.1).
+; World (Builder 1/2): script world.gd + anak Ground (TileRenderer)
+;   + Labels (MapLabels). Entities: wadah Builder 3
+;   (EntityLayer + VillageLayer). MapCamera + HUD: script
+;   Builder 3 (map_camera.gd / hud.gd). Simulation: node
+;   Builder 3 (simulation.gd) — tambahan di luar tree spec
+;   §1.1, lihat catatan di bawah (dicari game.gd).
+; Kamera awal: tengah dunia (576, 384), zoom 0.625 (zoom_fit,
+; PORT_SPEC §3-§4).
+
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/render/tile_renderer.gd" id="2_ground"]
+[ext_resource type="Script" path="res://scripts/render/map_labels.gd" id="3_labels"]
+[ext_resource type="Script" path="res://scripts/core/map_camera.gd" id="4_cam"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/simulation/simulation.gd" id="6_sim"]
+[ext_resource type="Script" path="res://scripts/ui/panels.gd" id="7_panels"]
+[ext_resource type="Script" path="res://scripts/tools/tool_manager.gd" id="8_tools"]
+[ext_resource type="Script" path="res://scripts/tools/tool_effects.gd" id="9_fx"]
+
+[node name="Main" type="Node2D"]
+
+[node name="World" type="Node2D" parent="."]
+script = ExtResource("1_world")
+
+[node name="Ground" type="Node2D" parent="World"]
+script = ExtResource("2_ground")
+
+[node name="Labels" type="Node2D" parent="World"]
+script = ExtResource("3_labels")
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="EntityLayer" type="Node2D" parent="Entities"]
+
+[node name="VillageLayer" type="Node2D" parent="Entities"]
+
+[node name="MapCamera" type="Camera2D" parent="."]
+position = Vector2(576, 384)
+zoom = Vector2(0.625, 0.625)
+script = ExtResource("4_cam")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")
+
+[node name="Effects" type="Node2D" parent="."]
+
+; Simulation (Builder 3) — node ini TIDAK ada di tree spec §1.1,
+; tapi game.gd (autoload) mencarinya di /root/Main/Simulation
+; (lalu /root/Main/Entities/Simulation), dan MapLabels membaca
+; daftar desa dari properti `villages`-nya. Diletakkan langsung
+; di bawah Main (jalur pertama yang dicari Game).
+[node name="Simulation" type="Node" parent="."]
+script = ExtResource("6_sim")
+
+[node name="Panels" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("7_panels")
+
+[node name="ToolManager" type="Node2D" parent="."]
+script = ExtResource("8_tools")
+
+[node name="ToolEffects" type="Node2D" parent="Effects"]
+script = ExtResource("9_fx")
